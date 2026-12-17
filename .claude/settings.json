@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m fda_status:*)",
+      "Bash(python3 -m fda_status:*)",
+      "Bash(.venv/bin/python -m fda_status:*)",
+      "Read(./work/**)",
+      "Read(./out/**)",
+      "Read(./history/**)",
+      "Write(./work/**)",
+      "Write(./out/**)"
+    ],
+    "deny": [
+      "WebFetch",
+      "WebSearch",
+      "Bash(curl:*)",
+      "Bash(wget:*)",
+      "Read(./inbox/**)",
+      "Write(./inbox/**)",
+      "Write(./history/**)",
+      "Write(./publish/**)"
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "status.schema.json",
+  "title": "One weekly or bi-weekly status report, extracted",
+  "description": "Every item carries a cite: a paragraph [P12], a table [T3] or a table row [T3.r2] anchor from the normalized report. Tables are referenced, not copied: scripts merge their rows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["team", "project", "period", "source", "accomplishments", "dme_activities", "om_activities", "planned_next", "milestones", "risks_issues", "key_decisions"],
+  "$defs": {
+    "cite": {"type": "string", "pattern": "^\\[(P\\d+|T\\d+(\\.r\\d+)?)\\]$"},
+    "isoDate": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "cite"],
+      "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "cite": {"$ref": "#/$defs/cite"}
+      }
+    },
+    "tableRef": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["table"],
+      "properties": {
+        "table": {"$ref": "#/$defs/cite"},
+        "rows": {"type": "integer", "minimum": 0}
+      }
+    }
+  },
+  "properties": {
+    "team": {"type": "string"},
+    "project": {"type": "string"},
+    "period": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end", "cadence"],
+      "properties": {
+        "start": {"$ref": "#/$defs/isoDate"},
+        "end": {"$ref": "#/$defs/isoDate"},
+        "cadence": {"enum": ["weekly", "biweekly", "other"]}
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256", "normalized"],
+      "properties": {
+        "file": {"type": "string"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "normalized": {"type": "string", "description": "Path of the normalized .md, relative to work/<YYYY-MM>/"}
+      }
+    },
+    "rag": {
+      "description": "Only when the report states it. None of the SCAIL samples do: leave null, never infer.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["overall", "cite"],
+      "properties": {
+        "overall": {"enum": ["red", "amber", "green"]},
+        "schedule": {"enum": ["red", "amber", "green"]},
+        "scope": {"enum": ["red", "amber", "green"]},
+        "budget": {"enum": ["red", "amber", "green"]},
+        "cite": {"$ref": "#/$defs/cite"}
+      }
+    },
+    "accomplishments": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "dme_activities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "cite"],
+        "properties": {
+          "release": {"type": "string"},
+          "item": {"type": "string", "description": "Ticket or epic ID such as ENSP-16761"},
+          "text": {"type": "string", "minLength": 1},
+          "cite": {"$ref": "#/$defs/cite"}
+        }
+      }
+    },
+    "om_activities": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "planned_next": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "milestones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "status", "cite"],
+        "properties": {
+          "name": {"type": "string"},
+          "status": {"type": "string"},
+          "start": {"$ref": "#/$defs/isoDate"},
+          "due": {"$ref": "#/$defs/isoDate"},
+          "actual": {"$ref": "#/$defs/isoDate"},
+          "cite": {"$ref": "#/$defs/cite"}
+        }
+      }
+    },
+    "risks_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "type", "description", "status", "cite"],
+        "properties": {
+          "id": {"type": "string", "description": "As written, e.g. Risk #45. Use 'unnumbered' when the report gives none; /consolidate then asks the model to match it by meaning."},
+          "type": {"enum": ["risk", "issue"]},
+          "description": {"type": "string"},
+          "mitigation": {"type": "string"},
+          "trigger_date": {"$ref": "#/$defs/isoDate"},
+          "update": {"type": "string"},
+          "status": {"enum": ["open", "closed", "recommended_close"]},
+          "cite": {"$ref": "#/$defs/cite"}
+        }
+      }
+    },
+    "key_decisions": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "decisions_needed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "cite"],
+        "properties": {
+          "text": {"type": "string"},
+          "by": {"$ref": "#/$defs/isoDate"},
+          "cite": {"$ref": "#/$defs/cite"}
+        }
+      }
+    },
+    "notable_issues": {"type": "array", "items": {"$ref": "#/$defs/item"}},
+    "incidents": {"$ref": "#/$defs/tableRef"},
+    "patching": {"$ref": "#/$defs/tableRef"},
+    "staffing": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/item"}]},
+    "confidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "low_items": {"type": "array", "items": {"type": "string"}}
+      }
+    }
+  }
+}

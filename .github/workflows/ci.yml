@@ -1,0 +1,21 @@
+# Unit, schema and render tests on synthetic reports built in tests/conftest.py.
+# No real report content is in the repo, so this job never sees CUI.
+#
+# The evaluation run (python -m fda_status evaluate <month> --against <monthly>.docx)
+# needs real reports, so it runs on a runner inside the program's boundary,
+# not here: see docs/HANDOFF.md.
+name: tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: pytest -q

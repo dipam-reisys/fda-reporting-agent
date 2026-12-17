@@ -1,0 +1,24 @@
+[project]
+name = "fda-status-agent"
+version = "0.1.0"
+description = "Deterministic scripts behind the FDA monthly status report agent (Claude Code skills)"
+requires-python = ">=3.11"
+dependencies = [
+    "python-docx>=1.1",
+    "docxtpl>=0.18",
+    "PyYAML>=6",
+    "jsonschema>=4.21",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["fda_status"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

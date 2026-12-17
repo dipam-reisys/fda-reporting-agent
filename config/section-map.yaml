@@ -1,0 +1,36 @@
+# Section headings are matched by their TEXT, not their Word style: the samples
+# put body text in Heading 1 ("No notable new issues...") and leave real
+# headings unstyled ("DME Activities" in the 08/17/26 ALIS report).
+# Matching ignores case, a trailing colon, and "O & M" vs "O&M".
+
+# Weekly / bi-weekly heading text -> canonical section key
+sections:
+  Significant Accomplishments: accomplishments
+  DME Activities: dme
+  O&M Activities: om
+  DME Milestones & Releases: milestones
+  Milestones & Releases: milestones
+  O&M Support: incidents
+  Patching Support: patching
+  Top Risks and Issues: risks
+  Key Decisions Made: decisions
+  Notable Recent Issues: notable_issues
+
+# Subheadings inside a section
+subsections:
+  Recent Activities: recent
+  Completed Last Week: recent
+  Future Activities: upcoming
+  Coming-up Next Week: upcoming
+
+# Canonical section key -> subsection of a project in the monthly report
+monthly:
+  accomplishments: Major Accomplishments
+  dme: DME Activities
+  om: O&M Activities
+  incidents: O&M Activities        # ServiceNow ticket table
+  patching: O&M Activities         # patching events table
+  milestones: Upcoming Activities  # milestone and release table
+  risks: Risks / Issues / Key Decisions
+  decisions: Risks / Issues / Key Decisions
+  notable_issues: Discussion Items / Open Issues

@@ -1,0 +1,13 @@
+{
+  "_comment": "Example only. Endpoint management installs this as the managed settings file (Linux/WSL: /etc/claude-code/managed-settings.json; Windows: C:\\Program Files\\ClaudeCode\\managed-settings.json). Check paths and keys against the current Claude Code documentation before rollout. Region and model ID are Phase 0 open questions.",
+  "env": {
+    "CLAUDE_CODE_USE_BEDROCK": "1",
+    "AWS_REGION": "us-gov-west-1",
+    "ANTHROPIC_MODEL": "<Claude model ID authorized in the program's Bedrock region>",
+    "DISABLE_TELEMETRY": "1",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"
+  },
+  "permissions": {
+    "deny": ["WebFetch", "WebSearch", "Bash(curl:*)", "Bash(wget:*)"]
+  }
+}

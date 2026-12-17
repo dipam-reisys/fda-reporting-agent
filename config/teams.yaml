@@ -1,0 +1,65 @@
+# Delivery teams and projects, in the chapter order of the SCAIL monthly report
+# (October 2026 report, submitted Nov 10, 2026). Chapters 1-3 (Program Update,
+# O&M Support, Process and Engineering) are program-wide and built from counts,
+# the Change Request Log and run history, not from one team's reports.
+#
+# Each team's reports go in inbox/<YYYY-MM>/<team slug>/.
+# aliases: how the project appears in the report header ("Project:") or filename.
+# cadence: weekly | biweekly | TBD. TBD skips the missing-report check.
+# lead: who approves the project's section. TBD until confirmed (open question).
+teams:
+  modernization:
+    chapter: 4
+    name: Modernization and Agency Consolidation Initiatives
+    projects:
+      - {name: Cortex, aliases: [Cortex], cadence: TBD, lead: TBD}
+      - {name: HALO, aliases: ["HALO: OII Data Ingestion", HALO], cadence: TBD, lead: TBD}
+
+  digital-transformation:
+    chapter: 5
+    name: Digital Transformation Delivery Team
+    projects:
+      - {name: ROMS, aliases: [ROMS], cadence: TBD, lead: TBD}
+
+  imports:
+    chapter: 6
+    name: Imports Delivery Team
+    projects:
+      - {name: NextGen Risk Management & Targeting, aliases: [NextGen], cadence: TBD, lead: TBD}
+      - {name: PREDICT, aliases: [PREDICT], cadence: TBD, lead: TBD}
+      - {name: Prior Notice, aliases: [Prior Notice, PNM], cadence: TBD, lead: TBD}
+      - {name: SERIO, aliases: [SERIO], cadence: TBD, lead: TBD}
+      - {name: "ER, OASIS, & ITACS", aliases: [ITACS, OASIS, ERWS], cadence: TBD, lead: TBD}
+
+  sirce:
+    chapter: 7
+    name: SIRCE Delivery Team
+    projects:
+      - {name: eNSpect, aliases: [eNSpect], cadence: biweekly, lead: TBD}
+      - {name: FACTS, aliases: [FACTS], cadence: TBD, lead: TBD}
+      - {name: RES, aliases: [RES], cadence: TBD, lead: TBD}
+      - {name: eSAF, aliases: [eSAF], cadence: TBD, lead: TBD}
+      - {name: FWFPS, aliases: [FWFPS], cadence: TBD, lead: TBD}
+      - {name: CMS and COMSTAT, aliases: [COMSTAT, CMS], cadence: TBD, lead: TBD}
+      - {name: CDER, aliases: [CDER], cadence: TBD, lead: TBD}
+      - {name: Assignment Management Service (AMS), aliases: [AMS], cadence: TBD, lead: TBD}
+
+  labs:
+    chapter: 8
+    name: Labs Delivery Team
+    projects:
+      # Files are titled "Weekly Status Report" but each covers two weeks.
+      - {name: ALIS, aliases: [Automated Laboratory Information System (ALIS), ALIS], cadence: biweekly, lead: TBD}
+      - {name: LBS, aliases: [LBS], cadence: TBD, lead: TBD}
+
+  oci:
+    chapter: 9
+    name: OCI Delivery Team
+    projects:
+      - {name: CMARS, aliases: [CMARS], cadence: TBD, lead: TBD}
+
+  common-services:
+    chapter: 10
+    name: Common Services Delivery Team
+    projects:
+      - {name: Shared Services, aliases: [Shared Services], cadence: TBD, lead: TBD}

@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Non-interactive monthly run, for the coordinator or a scheduled job (Phase 3).
+#
+#   scripts/headless-run.sh 2026-11
+#
+# Runs /monthly-report without a person at the terminal and writes Claude's
+# JSON result to out/<month>/run.json. It never approves or publishes: those
+# skills set disable-model-invocation, so only a lead typing /approve and
+# /publish can run them. A run that hits a blocking issue (a duplicate file, a
+# vanished risk) stops there and says so in run.json; the lead settles it in an
+# interactive session with /verify.
+set -euo pipefail
+
+month="${1:?usage: scripts/headless-run.sh YYYY-MM}"
+[[ "$month" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]] || { echo "month must look like 2026-11" >&2; exit 1; }
+
+cd "$(dirname "$0")/.."
+mkdir -p "out/$month"
+claude -p "/monthly-report $month" --output-format json > "out/$month/run.json"
+echo "wrote out/$month/run.json"
