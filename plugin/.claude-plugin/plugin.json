@@ -1,6 +1,6 @@
 {
   "name": "fda-status",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Drafts the SCAIL monthly status report from weekly and bi-weekly reports, with citations and lead approval.",
   "author": {
     "name": "SCAIL monthly status report team"

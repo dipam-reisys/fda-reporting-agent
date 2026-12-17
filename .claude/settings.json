@@ -26,5 +26,18 @@
       "Bash(python3 -m fda_status purge:*)",
       "Bash(.venv/bin/python -m fda_status purge:*)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/block_lead_only.py\""
+          }
+        ]
+      }
+    ]
   }
 }

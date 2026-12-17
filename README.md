@@ -10,7 +10,7 @@ report agent — technical approach* (Dec 16, 2026).
 python3 -m venv .venv            # on Ubuntu without python3-venv:
                                  # python3 -m venv --without-pip --system-site-packages .venv
 .venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m pytest       # 66 tests, synthetic fixtures only
+.venv/bin/python -m pytest       # 75 tests, synthetic fixtures only
 # without pip in the venv: python3 -m pip --python .venv/bin/python install -e ".[dev]"
 ```
 
@@ -64,7 +64,7 @@ python -m fda_status evaluate 2026-10 --against "<October monthly>.docx" --thres
 
 ## What is built
 
-As of commit `32a34c9` on branch `build/phase-1` (not pushed; no remote yet).
+As of version 0.2.1 on branch `build/phase-1` (not pushed; no remote yet).
 
 | Step | Skill | Script | Status |
 | --- | --- | --- | --- |
@@ -83,7 +83,8 @@ As of commit `32a34c9` on branch `build/phase-1` (not pushed; no remote yet).
 | Scheduled runs | — | `scripts/headless-run.sh`, `scripts/schedule/` | Built |
 | ServiceNow and Jira exports | `/ingest` | `ingest`, `merge`, `checks` | Built: Tier 3 counts from ServiceNow, ticket cross-checks; needs real exports to confirm column names |
 | PPTX briefing deck | `/monthly-report` | `deck` | Built; November 2026 deck made |
-| Retention purge | — (lead or schedule) | `purge` | Built; Claude may not run it |
+| Retention purge | — (lead or schedule) | `purge` | Built; a hook stops Claude from running it |
+| Evaluation gate in CI | — | `.github/workflows/evaluate.yml` | Built; needs a self-hosted runner labelled `fda-boundary` and the `EVAL_*` repository variables |
 | Picture-only slides read as images | `/ingest` | `ingest` | Built; needs LibreOffice and poppler on the runner |
 | Plugin and marketplace | — | `scripts/build_plugin.py` | Built (`plugin/`, `.claude-plugin/marketplace.json`); format not yet tested with `/plugin install` |
 
@@ -145,7 +146,9 @@ scripts/headless-run.sh        non-interactive /monthly-report run (sync, draft,
 scripts/schedule/              systemd timer and Windows Task Scheduler setup
 scripts/build_plugin.py        packages .claude/ skills as plugin/ (fda-status) + .claude-plugin/marketplace.json
 config/exports.yaml            ServiceNow / Jira export columns and mappings
-.github/workflows/ci.yml       pytest on every pull request
+.github/workflows/ci.yml       pytest and the plugin check on every pull request
+.github/workflows/evaluate.yml Gate 2 evaluation on the in-boundary runner
+.claude/hooks/                 blocks Claude from the lead-only commands
 tests/                         pytest, synthetic DOCX fixtures built in conftest.py
 inbox/ work/ out/ history/ publish/ audit.log    git-ignored: report content may hold CUI
 ```

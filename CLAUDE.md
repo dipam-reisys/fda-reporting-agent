@@ -53,7 +53,8 @@ Run with the project venv active (`source .venv/bin/activate`). Each prints JSON
 Exit code 2 means the step is not built yet: tell the lead and stop that step.
 `python -m fda_status notify` (the Teams draft-ready notice) and
 `python -m fda_status purge` (deletes published months' work/) are for the
-scheduled script or a lead only: never run them.
+scheduled script or a lead only: never run them. A hook
+(`.claude/hooks/block_lead_only.py`) blocks any Bash call that contains them.
 
 ## Layout
 

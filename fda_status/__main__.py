@@ -90,6 +90,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("month", type=_month)
     p.add_argument("--against", required=True, help="the human-made monthly report .docx for the same month")
     p.add_argument("--threshold", type=float, default=0.9)
+    p.add_argument("--summary", action="store_true", help="print scores only, no missed items (for CI logs)")
 
     p = sub.add_parser("approve", help="lock a team section or the report")
     p.add_argument("month", type=_month)
@@ -138,6 +139,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "evaluate":
             result = evaluate(cfg, args.month, args.against, args.threshold)
             audit.record(cfg.root, "evaluate", args.month, passed=result["passed"], scores=result["scores"])
+            if args.summary:  # report content (missed items) stays in out/<month>/evaluation_<month>.json
+                result = {k: result[k] for k in ("month", "threshold", "scores", "below_threshold", "passed", "rag_note")} | {"projects_scored": len(result["projects_scored"])}
             print(json.dumps(result, indent=2))
             return 0 if result["passed"] else 1
         elif args.cmd == "approve":

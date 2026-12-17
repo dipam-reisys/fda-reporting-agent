@@ -5,7 +5,7 @@ argument-hint: YYYY-MM
 ---
 
 1. Run `python -m fda_status merge $ARGUMENTS`.
-   If it exits with code 2, merge is not built yet: say so and stop.
+   If it refuses (exit code 1, for example no ingest yet), say why and stop.
 2. If the output lists `needs_judgement` (risks or issues without a number),
    decide for each pair whether they are the same item, from `a_text` and
    `b_text`. Write every decision, with a one-line reason, to

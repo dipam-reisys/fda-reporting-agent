@@ -23,6 +23,8 @@ argument-hint: YYYY-MM
    adds the cumulative log. Every other line cites its source as
    `<!-- cite: <file> [P12] -->`, the same format as /team-section.
 4. Follow `style-guide.md` in this folder for tone, tense, dates and acronyms.
-5. Run `python -m fda_status render $ARGUMENTS`. If it exits with code 2, the
-   Word template is not built yet: say so, and leave the Markdown sections as
+5. Run `python -m fda_status render $ARGUMENTS`. It writes the clean report
+   and a review copy with citation comments to `out/$ARGUMENTS/`. If the result
+   says `"template": "stand-in"`, tell the lead the official template is not in
+   `templates/` yet. If it refuses, say why and leave the Markdown sections as
    the draft.

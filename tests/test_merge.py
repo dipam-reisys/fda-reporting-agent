@@ -408,7 +408,12 @@ def test_evaluate_scores_the_month_against_the_human_report(month, tmp_path, cap
     assert result["scores"]["milestone_due_match"] == 1.0
     assert set(result["missed"]["risks"]) == {"eNSpect: Risk #43", "eNSpect: Risk #44"}
     assert result["missed"]["change_requests"] == ["1"]
+    assert result["scores"]["rag_accuracy"] is None and "not applicable" in result["rag_note"]
+    assert "rag_accuracy" not in result["below_threshold"]
     assert (month.month_dir("out", MONTH) / f"evaluation_{MONTH}.json").is_file()
+    main(["--root", str(month.root), "evaluate", MONTH, "--against", str(human), "--summary"])
+    summary = json.loads(capsys.readouterr().out)
+    assert "missed" not in summary and summary["projects_scored"] == 1 and "scores" in summary
 
 
 def test_acronym_check_skips_ticket_prefixes_and_dotnet():

@@ -7,12 +7,14 @@ agents in this repo cannot open.
 ## Status
 
 All three build phases and every feature in the design are coded (version
-0.2.0), with 66 passing tests. November 2026 has
+0.2.1), with 75 passing tests. November 2026 has
 run end to end (draft and render). What is left is inputs from people and
 switching on Graph and Teams once their registrations exist.
 
-Code: branch `build/phase-1`, latest build commit `32a34c9` (PPTX ingest,
-Word template, Graph and Teams, scheduled runs) on top of `870ad74` (Phase 1).
+Code: branch `build/phase-1`, latest build commit `2ea0d31` (version 0.2.0:
+exports, briefing deck, retention purge, slide images, plugin), on top of
+`32a34c9` (PPTX ingest, Word template, Graph and Teams, scheduled runs) and
+`870ad74` (Phase 1).
 Not pushed: the repo has no remote yet.
 
 | Component | Status | Where |
@@ -36,6 +38,8 @@ Not pushed: the repo has no remote yet.
 | Retention purge of `work/` | Done; Claude is denied it | `fda_status/purge.py` |
 | Picture-only slides read as images | Done; needs LibreOffice and poppler on the runner | `fda_status/pptx_extract.py` |
 | Plugin and marketplace | Done; format not yet tested with `/plugin install` | `scripts/build_plugin.py`, `plugin/`, `.claude-plugin/` |
+| Hook blocking lead-only commands | Done | `.claude/hooks/block_lead_only.py`, `.claude/settings.json` |
+| Evaluation gate in CI | Done; needs the in-boundary runner | `.github/workflows/evaluate.yml` |
 
 ## Inputs still needed, in order
 
@@ -52,6 +56,7 @@ Not pushed: the repo has no remote yet.
 11. **A ServiceNow incident export and a Jira export** for one month, to confirm the column names in `config/exports.yaml` and the Tier 3 assignment groups.
 12. **LibreOffice and poppler on the runner**, if any team sends decks with charts saved as pictures.
 13. **A first `/plugin install fda-status@fda-internal`** from the pushed repo, to confirm the plugin format.
+14. **A self-hosted runner inside the boundary** (label `fda-boundary`, Claude Code and managed settings installed) and the `EVAL_MONTH`, `EVAL_INBOX`, `EVAL_HUMAN_REPORT` repository variables, to switch on the evaluation gate.
 
 ## Rules for agents
 

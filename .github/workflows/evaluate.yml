@@ -1,0 +1,51 @@
+# Gate 2 evaluation: run the agent on a past month and score its draft against
+# the human-made monthly report for that month. A pull request that drops any
+# score below the threshold fails this check.
+#
+# It needs real reports and Claude on Bedrock, so it runs only on a
+# self-hosted runner inside the program's boundary, labelled fda-boundary,
+# with Claude Code and the managed settings installed. GitHub-hosted runners
+# never see report content.
+#
+# Repository variables (Settings > Secrets and variables > Actions > Variables):
+#   EVAL_MONTH          the past month to replay, e.g. 2026-10
+#   EVAL_INBOX          path on the runner holding that month's team folders
+#   EVAL_HUMAN_REPORT   path on the runner of the human-made monthly report .docx
+#   EVAL_THRESHOLD      optional, default 0.9
+# The job is skipped until EVAL_MONTH is set.
+#
+# Only the scores reach the job log (--summary). Missed items, which name
+# milestones, risks and tickets, stay on the runner in
+# out/<month>/evaluation_<month>.json until the clean-up step.
+name: evaluation gate
+on:
+  pull_request:
+    paths: [".claude/**", "fda_status/**", "schema/**", "config/**", "templates/**"]
+jobs:
+  evaluate:
+    if: ${{ vars.EVAL_MONTH != '' }}
+    runs-on: [self-hosted, fda-boundary]
+    timeout-minutes: 120
+    env:
+      MONTH: ${{ vars.EVAL_MONTH }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install
+        run: |
+          python3 -m venv --system-site-packages .venv
+          .venv/bin/python -m pip install -e ".[dev]"
+      - name: Put the month's reports in the workspace inbox
+        run: |
+          mkdir -p "inbox/$MONTH"
+          cp -r "${{ vars.EVAL_INBOX }}/." "inbox/$MONTH/"
+      - name: Agent run (drafts only; never approves or publishes)
+        run: scripts/headless-run.sh "$MONTH"
+      - name: Score against the human-made report
+        run: >
+          .venv/bin/python -m fda_status evaluate "$MONTH"
+          --against "${{ vars.EVAL_HUMAN_REPORT }}"
+          --threshold "${{ vars.EVAL_THRESHOLD || '0.9' }}"
+          --summary
+      - name: Remove report content from the runner
+        if: always()
+        run: rm -rf inbox work out history publish audit.log

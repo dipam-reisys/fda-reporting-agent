@@ -15,6 +15,9 @@ work/<month>/consolidated/. Scores, per project that has reports this month
 - incident recall: ticket numbers in the human report's incident tables
 - change requests: rows of the human Change Request Log the agent carries
 - citation coverage: share of drafted lines with a citation (from the qa checks)
+- RAG accuracy: where the human report states a project's RAG status, the
+  share the agent got right. The SCAIL reports carry none, so this is
+  reported as not applicable (null, with rag_note) and never blocks the gate.
 
 Writes out/<month>/evaluation_<month>.json. Exit 1 when any score is below
 --threshold, so a CI job can stop a change that makes the drafts worse.
@@ -30,7 +33,7 @@ from .merge import PROGRAM_KEY, _rid_key
 from .seed import build_ledger
 from .tables import norm_key
 
-SCORED = ("milestone_recall", "risk_recall", "incident_recall", "change_request_recall", "citation_coverage")
+SCORED = ("milestone_recall", "risk_recall", "incident_recall", "change_request_recall", "citation_coverage", "rag_accuracy")
 
 
 def _ratio(hit: int, total: int) -> float | None:
@@ -63,7 +66,7 @@ def evaluate(cfg: Config, month: str, against: Path | str, threshold: float = 0.
     agent = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(cons.glob("*.json"))} if cons.is_dir() else {}
 
     per_project = {}
-    totals = {k: [0, 0] for k in ("milestones", "milestone_dates", "risks", "incidents")}
+    totals = {k: [0, 0] for k in ("milestones", "milestone_dates", "risks", "incidents", "rag")}
     missed: dict[str, list] = {"milestones": [], "risks": [], "incidents": [], "change_requests": []}
     for key, h in human["projects"].items():
         if key == PROGRAM_KEY:
@@ -89,7 +92,10 @@ def evaluate(cfg: Config, month: str, against: Path | str, threshold: float = 0.
         i_hit = sum(1 for k in h_inc if k in a_inc)
         missed["incidents"] += [f"{h['project']}: {k}" for k in h_inc if k not in a_inc]
 
-        for name, hit, total in (("milestones", m_hit, len(h["milestones"])), ("milestone_dates", d_hit, m_hit), ("risks", r_hit, len(h_risks)), ("incidents", i_hit, len(h_inc))):
+        h_rag = (h.get("rag") or {}).get("overall") if isinstance(h.get("rag"), dict) else h.get("rag")
+        a_rag = (a.get("rag") or {}).get("last")
+        rag_hit, rag_total = (int(a_rag == h_rag), 1) if h_rag else (0, 0)
+        for name, hit, total in (("milestones", m_hit, len(h["milestones"])), ("milestone_dates", d_hit, m_hit), ("risks", r_hit, len(h_risks)), ("incidents", i_hit, len(h_inc)), ("rag", rag_hit, rag_total)):
             totals[name][0] += hit
             totals[name][1] += total
         per_project[h["project"]] = {
@@ -97,6 +103,7 @@ def evaluate(cfg: Config, month: str, against: Path | str, threshold: float = 0.
             "milestone_due_match": _ratio(d_hit, m_hit),
             "risk_recall": _ratio(r_hit, len(h_risks)),
             "incident_recall": _ratio(i_hit, len(h_inc)),
+            "rag_accuracy": _ratio(rag_hit, rag_total),
         }
 
     h_crs = human["projects"][PROGRAM_KEY]["change_request_log"]["rows"]
@@ -112,6 +119,7 @@ def evaluate(cfg: Config, month: str, against: Path | str, threshold: float = 0.
         "incident_recall": _ratio(*totals["incidents"]),
         "change_request_recall": _ratio(cr_hit, len(h_crs)),
         "citation_coverage": _ratio(cited, lines),
+        "rag_accuracy": _ratio(*totals["rag"]),
     }
     below = [k for k in SCORED if scores[k] is not None and scores[k] < threshold]
     result = {
@@ -123,6 +131,7 @@ def evaluate(cfg: Config, month: str, against: Path | str, threshold: float = 0.
         "scores": scores,
         "per_project": per_project,
         "below_threshold": below,
+        "rag_note": None if totals["rag"][1] else "not applicable: the human report states no RAG status (the SCAIL reports carry none)",
         "passed": not below and bool(per_project),
         "missed": missed,
     }
