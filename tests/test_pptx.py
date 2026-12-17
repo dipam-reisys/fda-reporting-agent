@@ -118,3 +118,38 @@ def test_pptx_goes_through_ingest_and_slide_cites_validate(repo):
     extract["accomplishments"][0]["cite"] = "[S9]"
     out.write_text(json.dumps(extract))
     assert any("[S9] is not an anchor" in e for e in validate_file(out, work))
+
+
+def test_picture_only_slides_are_rendered_when_libreoffice_is_there(tmp_path, section_map, monkeypatch):
+    import subprocess
+
+    import fda_status.pptx_extract as px
+
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd[0])
+        if cmd[0] == "soffice":
+            out = Path(cmd[cmd.index("--outdir") + 1])
+            (out / (Path(cmd[-1]).stem + ".pdf")).write_bytes(b"%PDF")
+        else:
+            Path(cmd[-1] + ".png").write_bytes(PNG)
+        return subprocess.CompletedProcess(cmd, 0)
+
+    monkeypatch.setattr(px, "renderer", lambda: ("soffice", "pdftoppm"))
+    monkeypatch.setattr(px.subprocess, "run", fake_run)
+    deck = build_deck(tmp_path / "deck.pptx")
+    ex = px.extract_pptx(deck, section_map, tmp_path / "deck_slides")
+    assert calls == ["soffice", "pdftoppm"]
+    assert ex.images == [{"slide": 5, "anchor": "S5", "image": "deck_slides/slide-5.png"}]
+    assert "[S5] slide 5 (picture only; read the image: deck_slides/slide-5.png)" in ex.markdown
+    assert (tmp_path / "deck_slides" / "slide-5.png").is_file()
+    assert not any("only pictures" in w for w in ex.warnings)
+
+
+def test_picture_only_slides_stay_a_warning_without_the_tools(tmp_path, section_map, monkeypatch):
+    import fda_status.pptx_extract as px
+
+    monkeypatch.setattr(px, "renderer", lambda: None)
+    ex = px.extract_pptx(build_deck(tmp_path / "deck.pptx"), section_map, tmp_path / "deck_slides")
+    assert ex.images == [] and any("install LibreOffice" in w for w in ex.warnings)

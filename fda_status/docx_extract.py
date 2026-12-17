@@ -150,6 +150,7 @@ class Extract:
     markdown: str
     tables: list[dict]
     warnings: list[str] = field(default_factory=list)
+    images: list[dict] = field(default_factory=list)  # slides read as images (pptx_extract)
 
     def sidecar(self) -> dict:
         return {
@@ -164,6 +165,7 @@ class Extract:
             "sections_found": self.sections_found,
             "tables": self.tables,
             "warnings": self.warnings,
+            "images": self.images,
         }
 
 

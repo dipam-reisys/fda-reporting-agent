@@ -12,6 +12,9 @@ argument-hint: YYYY-MM
      report for that date may be missing)
    - warnings, grouped: rejected files and why, reports outside the month,
      filename/period mismatches, missing reports per cadence
+   - exports: whether a ServiceNow and a Jira export were found in
+     `inbox/<month>/_exports/` (the `exports` key). Without a ServiceNow
+     export the Program Update has no Tier 3 count: say so.
 3. Ask whether to proceed or wait for corrected files.
 
 Do not open anything under `inbox/`. Details are in

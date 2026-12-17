@@ -1,0 +1,36 @@
+# Structured exports a lead drops in inbox/<YYYY-MM>/_exports/ next to the team
+# folders: CSV files as ServiceNow and Jira export them. Ingest normalizes them
+# into work/<YYYY-MM>/exports/; merge takes the Program Update counts from them
+# instead of from report tables; verify cross-checks the reports against them.
+#
+# Column names below are the ServiceNow and Jira defaults. Change them to match
+# the program's export views (open question: which views the program uses).
+
+servicenow:
+  files: "servicenow*.csv"
+  columns:
+    number: Number
+    opened: Opened
+    resolved: Resolved
+    state: State
+    group: Assignment group
+    application: Configuration item
+    summary: Short description
+  # Assignment groups that count as Tier 3. Empty: every ticket in the export counts.
+  tier3_groups: []
+  # Configuration item (application) -> project name in teams.yaml, where the
+  # name or an alias does not already match.
+  applications: {}
+
+jira:
+  files: "jira*.csv"
+  columns:
+    key: Issue key
+    summary: Summary
+    status: Status
+    fix_version: Fix Version/s
+    resolved: Resolved
+  done_statuses: [Done, Closed, Resolved]
+  # Issue key prefix -> project name in teams.yaml.
+  key_prefixes:
+    ENSP: eNSpect

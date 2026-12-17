@@ -14,7 +14,10 @@ argument-hint: YYYY-MM
    `# Process and Engineering`. Under Program Update, `### Executive Summary of
    Major Accomplishments`: the counts from `consolidated/_program.json`
    exactly as the script computed them (cite
-   `<!-- cite: consolidated/_program.json counts -->`), then one line per
+   `<!-- cite: consolidated/_program.json counts -->`). When `counts` has
+   `tier3_resolved`, it comes from the ServiceNow export: write "Resolved <n>
+   Tier 3 tickets in <month>". When it does not, say the Tier 3 count was not
+   available (no export this month); never estimate it. Then one line per
    notable release or milestone, grouped by option year as the October 2026
    report does. Then `### Change Request Log` with no table under it: render
    adds the cumulative log. Every other line cites its source as

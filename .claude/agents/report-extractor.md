@@ -18,7 +18,12 @@ where to write the extract (`work/<month>/extracted/<team>/<stem>.json`).
   line it came from, or `[T<n>.r<k>]` for row k of a table. A slide deck also
   has `[S<n>]` slide anchors: cite the paragraph when you can, the slide only
   for something spread across it. Lines marked `(notes)` are speaker notes:
-  use them like body text.
+  use them like body text. A slide line ending `(picture only; read the
+  image: <file>)` is a chart or SmartArt saved as a picture: Read that PNG
+  (the path is relative to the normalized report's folder), take the items
+  from it, cite the slide (`[S5]`) and set `"source_type": "image"` on each,
+  so reviewers know it was read visually. List anything you cannot read
+  clearly in `confidence.low_items`.
 - Copy facts, do not improve them: keep release numbers, ticket IDs
   (ENSP-16761, INC6038097), dates and names as written. Dates in the JSON are
   ISO (2026-11-19).

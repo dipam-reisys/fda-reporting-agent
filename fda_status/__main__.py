@@ -14,9 +14,11 @@ from . import audit
 from .approval import Refused, approve, override, publish
 from .checks import run_checks
 from .config import check_month, load_config
+from .deck import build_deck
 from .evaluate import evaluate
 from .graph import sync_inbox
 from .notify import notify
+from .purge import purge
 from .ingest import ingest, summary
 from .merge import consolidate
 from .render import render
@@ -46,6 +48,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("notify", help="post a draft-ready notice to Teams (scheduled runs only; when switched on)")
     p.add_argument("month", type=_month)
 
+    p = sub.add_parser("purge", help="delete work/<month> for published months past the retention period (not for Claude)")
+    p.add_argument("--days", type=int, help="override retention.work_days in config/sources.yaml")
+    p.add_argument("--dry-run", action="store_true")
+
     p = sub.add_parser("validate", help="check one extract against the schema and its citations")
     p.add_argument("month", type=_month)
     p.add_argument("extract")
@@ -69,6 +75,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--value", required=True)
     p.add_argument("--note", default="")
     p.add_argument("--by", required=True)
+
+    p = sub.add_parser("deck", help="build the PPTX briefing from the month's draft")
+    p.add_argument("month", type=_month)
 
     p = sub.add_parser("make-template", help="build templates/monthly.docx from a human-made monthly report")
     p.add_argument("--from", dest="source", required=True)
@@ -102,6 +111,11 @@ def main(argv: list[str] | None = None) -> int:
             result = sync_inbox(cfg, args.month)
         elif args.cmd == "notify":
             result = notify(cfg, args.month)
+        elif args.cmd == "purge":
+            result = purge(cfg, args.days, args.dry_run)
+            audit.record(cfg.root, "purge", None, **result)
+            print(json.dumps(result, indent=2))
+            return 0
         elif args.cmd == "validate":
             errors = validate_file(args.extract, cfg.month_dir("work", args.month))
             result = {"extract": args.extract, "valid": not errors, "errors": errors}
@@ -115,6 +129,8 @@ def main(argv: list[str] | None = None) -> int:
             result = run_checks(cfg, args.month, args.stage)
         elif args.cmd == "override":
             result = override(cfg, args.month, args.item, args.value, args.note, args.by)
+        elif args.cmd == "deck":
+            result = build_deck(cfg, args.month)
         elif args.cmd == "make-template":
             result = make_template(cfg, args.source, args.replace)
         elif args.cmd == "render":

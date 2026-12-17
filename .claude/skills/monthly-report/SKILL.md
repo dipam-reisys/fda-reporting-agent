@@ -18,6 +18,8 @@ needs the lead, and wait for their answer.
 5. **Draft.** Follow the /draft skill. Team leads may already
    have approved sections with /team-section: use those as they are.
 6. **QA.** Follow the /qa skill and show the checklist.
+7. **Briefing.** Run `python -m fda_status deck $ARGUMENTS` for the PPTX
+   briefing. It restates the draft, so run it again after corrections.
 
 End with: what is in `out/$ARGUMENTS/`, what is still open, and that the lead
 runs `/approve` and then `/publish` when satisfied. Never run those yourself.

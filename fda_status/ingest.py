@@ -2,6 +2,7 @@
 
 Reads   inbox/<YYYY-MM>/<team>/*.docx|*.pptx
 Writes  work/<YYYY-MM>/normalized/<team>/<stem>.md      anchored text for the model
+        work/<YYYY-MM>/exports/servicenow.json, jira.json  from inbox/<YYYY-MM>/_exports/*.csv
         work/<YYYY-MM>/normalized/<team>/<stem>.json    header, period, tables
         work/<YYYY-MM>/manifest.json                    files, rejects, issues
 
@@ -18,11 +19,13 @@ import shutil
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from . import exports
 from .config import Config, check_month, iter_projects
 from .docx_extract import UnsupportedFile, norm_heading
 from .pptx_extract import extract_report
 
 EXPECTED_PER_MONTH = {"weekly": 4, "biweekly": 2}
+EXPORTS_DIR = "_exports"  # ServiceNow / Jira CSV exports, next to the team folders
 FILENAME_DATE_SLACK = timedelta(days=3)
 
 _MONTHS = {name.lower(): i for i, name in enumerate(calendar.month_name) if name}
@@ -90,7 +93,7 @@ def ingest(cfg: Config, month: str) -> dict:
         issue("inbox_missing", "block", f"no folder {inbox}")
         team_dirs: list[Path] = []
     else:
-        team_dirs = sorted(p for p in inbox.iterdir() if p.is_dir())
+        team_dirs = sorted(p for p in inbox.iterdir() if p.is_dir() and p.name != EXPORTS_DIR)
         for stray in sorted(p for p in inbox.iterdir() if p.is_file()):
             issue("file_outside_team_folder", "warn", f"{stray.name} is not in a team folder", file=stray.name)
 
@@ -101,7 +104,7 @@ def ingest(cfg: Config, month: str) -> dict:
         for f in sorted(p for p in team_dir.iterdir() if p.is_file() and not p.name.startswith(("~$", "."))):
             rel = f"{team}/{f.name}"
             try:
-                ex = extract_report(f, cfg.section_map)
+                ex = extract_report(f, cfg.section_map, normalized / team / f"{_safe_stem(f.stem)}_slides")
             except UnsupportedFile as e:
                 rejected.append({"file": rel, "team": team, "reason": str(e)})
                 issue("rejected_file", "warn", f"{rel}: {e}", file=rel)
@@ -192,11 +195,16 @@ def ingest(cfg: Config, month: str) -> dict:
                 team=slug,
             )
 
+    ex_info = exports.normalize(cfg, month, inbox / EXPORTS_DIR, work / "exports", first, last)
+    for name in ex_info["unmatched"]:
+        issue("unknown_export", "warn", f"_exports/{name} matches no export in config/exports.yaml", file=name)
+
     manifest = {
         "month": month,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "files": files,
         "rejected": rejected,
+        "exports": ex_info,
         "issues": issues,
     }
     work.mkdir(parents=True, exist_ok=True)
@@ -214,6 +222,7 @@ def summary(manifest: dict) -> dict:
         "in_month": sum(1 for r in manifest["files"] if r["in_month"] and "duplicate_of" not in r),
         "per_team": per_team,
         "rejected": manifest["rejected"],
+        "exports": {k: v for k, v in manifest.get("exports", {}).items() if k in ("servicenow", "jira")},
         "blocking_issues": [i for i in manifest["issues"] if i["severity"] == "block"],
         "warnings": [i for i in manifest["issues"] if i["severity"] == "warn"],
     }

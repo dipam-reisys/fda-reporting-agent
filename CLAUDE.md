@@ -46,12 +46,14 @@ Run with the project venv active (`source .venv/bin/activate`). Each prints JSON
 | `python -m fda_status evaluate 2026-10 --against <monthly.docx>` | Score the agent's month against the human-made report | built |
 | `python -m fda_status make-template --from <monthly.docx>` | Build `templates/monthly.docx` from a human-made monthly report | built |
 | `python -m fda_status sync 2026-11` | Download the month's reports from SharePoint (Graph) | built; off until `graph.enabled` |
+| `python -m fda_status deck 2026-11` | PPTX briefing from the draft | built |
 | `python -m fda_status approve 2026-11 <report\|team> --by NAME` | Hash and lock | built |
 | `python -m fda_status publish 2026-11 --by NAME` | Post the approved report, save the ledger | built |
 
 Exit code 2 means the step is not built yet: tell the lead and stop that step.
-`python -m fda_status notify` (the Teams draft-ready notice) is for the
-scheduled script only: never run it.
+`python -m fda_status notify` (the Teams draft-ready notice) and
+`python -m fda_status purge` (deletes published months' work/) are for the
+scheduled script or a lead only: never run them.
 
 ## Layout
 
@@ -60,6 +62,8 @@ scheduled script only: never run it.
 - `config/sources.yaml`: inbox / history / publish paths (synced SharePoint folders)
 - `schema/status.schema.json`: one extracted report
 - `inbox/<YYYY-MM>/<team>/`: the month's reports, `.docx` or `.pptx` (read only, git-ignored)
+- `inbox/<YYYY-MM>/_exports/`: ServiceNow and Jira CSV exports (`config/exports.yaml`); ingest writes them to `work/<YYYY-MM>/exports/`
+- `plugin/`: generated from `.claude/` by `scripts/build_plugin.py`; never edit it by hand
 - `work/<YYYY-MM>/`: `manifest.json`, `normalized/`, `extracted/`, `consolidated/`, `sections/`, `overrides.json`, `approvals.json`
 - `out/<YYYY-MM>/`: draft DOCX and review checklist
 - `history/<YYYY-MM>/ledger.json`: each published month, read by the next run

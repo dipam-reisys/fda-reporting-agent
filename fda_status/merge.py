@@ -22,7 +22,9 @@ Rules (technical approach, "Monthly consolidation rules"), the same every month:
 - Change Request Log: last month's log plus rows in
   work/<month>/change_requests.json; rows are never dropped.
 - Counts (incidents resolved, patching events by environment) are computed
-  here, never by the model.
+  here, never by the model. With a ServiceNow export (work/<month>/exports/),
+  the Tier 3 counts come from it; each project also gets its ServiceNow and
+  Jira figures for /verify to cross-check.
 - Lead overrides whose item is a field path (Project.list[key].field) are
   applied last and recorded on the item.
 
@@ -38,6 +40,7 @@ import json
 import re
 from pathlib import Path
 
+from . import exports
 from .approval import Refused
 from .config import Config, check_month, iter_projects
 from .tables import (
@@ -348,6 +351,8 @@ def consolidate(cfg: Config, month: str) -> dict:
             old.unlink()
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    snow = exports.load(work, "servicenow")
+    jira = exports.load(work, "jira")
     records: dict[str, dict] = {}
     needs_judgement: list[dict] = []
     for slug, team, proj in iter_projects(cfg.teams):
@@ -377,6 +382,10 @@ def consolidate(cfg: Config, month: str) -> dict:
         for field in TEXT_LISTS:
             rec[field] = _roll_up(mine, field)
         rec["counts"] = _counts(rec)
+        if snow:
+            rec["servicenow"] = snow["by_project"].get(proj["name"], {"tier3_resolved": 0, "tier3_opened": 0, "tier3_open_at_month_end": 0, "tickets": []})
+        if jira:
+            rec["jira"] = jira["by_project"].get(proj["name"], {"resolved_this_month": 0, "by_fix_version": {}, "keys": []})
         if last and "counts" in last:
             rec["last_month_counts"] = last["counts"]
         records[key] = rec
@@ -398,8 +407,14 @@ def consolidate(cfg: Config, month: str) -> dict:
     program = {
         "month": month,
         "change_request_log": {"header": cr_header, "rows": list(crs.values())},
-        "counts": totals,
-        "counts_source": "report tables merged by script (a ServiceNow export is not connected yet)",
+        "counts": {**totals, **(snow["counts"] if snow else {})},
+        "counts_source": (
+            f"Tier 3 counts from the ServiceNow export ({', '.join(snow['files'])}); incident and patching counts from report tables"
+            if snow
+            else "report tables merged by script; no ServiceNow export this month, so no Tier 3 count"
+        ),
+        "servicenow_files": snow["files"] if snow else [],
+        "jira_files": jira["files"] if jira else [],
         "last_month_counts": last_program.get("counts"),
         "baseline": ledger.get("month") if ledger else None,
     }
@@ -423,7 +438,7 @@ def consolidate(cfg: Config, month: str) -> dict:
             if r["reports"]
         },
         "projects_without_reports": sorted(r["project"] for r in records.values() if not r["reports"]),
-        "program_counts": totals,
+        "program_counts": program["counts"],
         "needs_judgement": needs_judgement,
         "extract_problems": problems,
         "overrides_unmatched": unmatched,

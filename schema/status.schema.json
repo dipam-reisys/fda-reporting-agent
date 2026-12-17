@@ -41,6 +41,13 @@
         },
         "cite": {
           "$ref": "#/$defs/cite"
+        },
+        "source_type": {
+          "enum": [
+            "text",
+            "image"
+          ],
+          "description": "image: read from a rendered picture-only slide; cite that slide [S<n>]."
         }
       }
     },
@@ -191,6 +198,13 @@
           },
           "cite": {
             "$ref": "#/$defs/cite"
+          },
+          "source_type": {
+            "enum": [
+              "text",
+              "image"
+            ],
+            "description": "image: read from a rendered picture-only slide; cite that slide [S<n>]."
           }
         }
       }
@@ -235,6 +249,13 @@
           },
           "cite": {
             "$ref": "#/$defs/cite"
+          },
+          "source_type": {
+            "enum": [
+              "text",
+              "image"
+            ],
+            "description": "image: read from a rendered picture-only slide; cite that slide [S<n>]."
           }
         }
       }
@@ -283,6 +304,13 @@
           },
           "cite": {
             "$ref": "#/$defs/cite"
+          },
+          "source_type": {
+            "enum": [
+              "text",
+              "image"
+            ],
+            "description": "image: read from a rendered picture-only slide; cite that slide [S<n>]."
           }
         }
       }

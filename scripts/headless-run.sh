@@ -30,6 +30,9 @@ echo "wrote out/$month/run.json"
 
 # Draft-ready notice to the coordinator's Teams channel, when switched on in
 # config/sources.yaml (teams.enabled). Exit 1 = off or not configured: skip quietly.
+# Delete working files of months published longer ago than retention.work_days.
+"$python" -m fda_status purge > "out/$month/purge.json" 2>&1 || true
+
 if "$python" -m fda_status notify "$month" > "out/$month/notify.json" 2>&1; then
   echo "posted the draft-ready notice to Teams"
 fi

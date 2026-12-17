@@ -13,6 +13,8 @@ verify (before drafting):
 - a risk open in last month's ledger, absent this month without a Closed status
   (only for projects that reported this month)
 - an incident or patching count far from last month's (half or double)
+- with a ServiceNow export: a report's ticket missing from it, and resolved
+  counts that differ; with a Jira export: a DME ticket ID missing from it
 
 qa (after drafting):
 - a team in teams.yaml with no section in work/<month>/sections/
@@ -33,6 +35,7 @@ import json
 import re
 from pathlib import Path
 
+from . import exports
 from .config import Config, iter_projects
 from .merge import PROGRAM_KEY, _rid_key, load_ledger, project_key
 from .tables import norm_key
@@ -76,8 +79,35 @@ def _verify_consolidated(cfg: Config, month: str, work: Path) -> list[dict]:
     ledger = load_ledger(cfg, month)
     last_projects = (ledger or {}).get("projects", {})
 
+    snow = exports.load(work, "servicenow")
+    snow_numbers = {t["number"] for t in snow["tickets"]} if snow else set()
+    jira = exports.load(work, "jira")
+    jira_keys = {i["key"] for i in jira["issues"]} if jira else set()
+    jira_prefixes = {k.split("-")[0] for k in jira_keys}
+
     for key, rec in records.items():
         name = rec["project"]
+        if snow and rec.get("reports"):
+            for r in rec.get("incidents", {}).get("rows", []):
+                if r.get("seen_this_month") and r["key"].startswith("INC") and r["key"] not in snow_numbers:
+                    src = r["sources"][-1]
+                    found.append(_issue("ticket_not_in_servicenow", "warn", f"{name}: {r['key']} ({src['file']} {src['cite']}) is not in the ServiceNow export", project=name))
+            sn = rec.get("servicenow") or {}
+            if sn.get("tickets") and sn.get("tier3_resolved") != rec["counts"]["incidents_resolved"]:
+                found.append(
+                    _issue(
+                        "count_differs_from_servicenow",
+                        "warn",
+                        f"{name}: report tables show {rec['counts']['incidents_resolved']} resolved incident(s), ServiceNow {sn['tier3_resolved']} Tier 3 resolved this month",
+                        project=name,
+                    )
+                )
+        if jira and rec.get("reports"):
+            for item in rec.get("dme_activities", []):
+                tid = item.get("item") or ""
+                if "-" in tid and tid.split("-")[0] in jira_prefixes and tid not in jira_keys:
+                    src = item["sources"][-1]
+                    found.append(_issue("ticket_not_in_jira", "warn", f"{name}: {tid} ({src['file']} {src['cite']}) is not in the Jira export", project=name))
         for which in ("incidents", "patching"):
             for p in rec.get(which, {}).get("count_problems", []):
                 found.append(_issue("count_mismatch", "block", f"{name}: {p['file']}: {p['detail']}", project=name))

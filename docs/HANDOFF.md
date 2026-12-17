@@ -6,7 +6,8 @@ agents in this repo cannot open.
 
 ## Status
 
-All three build phases are coded, with 53 passing tests. November 2026 has
+All three build phases and every feature in the design are coded (version
+0.2.0), with 66 passing tests. November 2026 has
 run end to end (draft and render). What is left is inputs from people and
 switching on Graph and Teams once their registrations exist.
 
@@ -30,6 +31,11 @@ Not pushed: the repo has no remote yet.
 | Graph sync and upload | Done, off | `fda_status/graph.py` |
 | Teams draft-ready notice | Done, off; Claude is denied it | `fda_status/notify.py` |
 | Headless runs, schedule, CI | Done | `scripts/`, `.github/workflows/ci.yml` |
+| ServiceNow and Jira exports | Done; column names are the product defaults, to confirm against real exports | `fda_status/exports.py`, `config/exports.yaml` |
+| PPTX briefing deck | Done; November 2026 deck made | `fda_status/deck.py` |
+| Retention purge of `work/` | Done; Claude is denied it | `fda_status/purge.py` |
+| Picture-only slides read as images | Done; needs LibreOffice and poppler on the runner | `fda_status/pptx_extract.py` |
+| Plugin and marketplace | Done; format not yet tested with `/plugin install` | `scripts/build_plugin.py`, `plugin/`, `.claude-plugin/` |
 
 ## Inputs still needed, in order
 
@@ -43,6 +49,9 @@ Not pushed: the repo has no remote yet.
 8. **Graph app registration** (tenant ID, client ID, certificate, Sites.Selected grants, drive IDs), then `graph.enabled: true`.
 9. **Teams webhook** and review-folder link, then `teams.enabled: true`.
 10. **A git remote**, to push this branch and open a pull request.
+11. **A ServiceNow incident export and a Jira export** for one month, to confirm the column names in `config/exports.yaml` and the Tier 3 assignment groups.
+12. **LibreOffice and poppler on the runner**, if any team sends decks with charts saved as pictures.
+13. **A first `/plugin install fda-status@fda-internal`** from the pushed repo, to confirm the plugin format.
 
 ## Rules for agents
 

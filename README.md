@@ -10,7 +10,7 @@ report agent — technical approach* (Dec 16, 2026).
 python3 -m venv .venv            # on Ubuntu without python3-venv:
                                  # python3 -m venv --without-pip --system-site-packages .venv
 .venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m pytest       # 53 tests, synthetic fixtures only
+.venv/bin/python -m pytest       # 66 tests, synthetic fixtures only
 # without pip in the venv: python3 -m pip --python .venv/bin/python install -e ".[dev]"
 ```
 
@@ -33,6 +33,10 @@ python -m fda_status seed 2026-10 --from "<path>/FDA SCAIL - REI Monthly Status 
 This writes `history/2026-10/ledger.json`, which /publish otherwise writes.
 
 ## Monthly run
+
+Optional: put the month's ServiceNow incident export and Jira export (CSV) in
+`inbox/2026-11/_exports/` (column names in `config/exports.yaml`), so the
+Program Update gets its Tier 3 count from ServiceNow.
 
 ```bash
 # 1. Put the month's reports in inbox/2026-11/<team>/ (or point
@@ -77,6 +81,11 @@ As of commit `32a34c9` on branch `build/phase-1` (not pushed; no remote yet).
 | SharePoint through Graph | (scheduled run) | `sync` | Built, off until the app registration exists |
 | Teams draft-ready notice | (scheduled run) | `notify` | Built, off until the webhook exists; Claude may not run it |
 | Scheduled runs | — | `scripts/headless-run.sh`, `scripts/schedule/` | Built |
+| ServiceNow and Jira exports | `/ingest` | `ingest`, `merge`, `checks` | Built: Tier 3 counts from ServiceNow, ticket cross-checks; needs real exports to confirm column names |
+| PPTX briefing deck | `/monthly-report` | `deck` | Built; November 2026 deck made |
+| Retention purge | — (lead or schedule) | `purge` | Built; Claude may not run it |
+| Picture-only slides read as images | `/ingest` | `ingest` | Built; needs LibreOffice and poppler on the runner |
+| Plugin and marketplace | — | `scripts/build_plugin.py` | Built (`plugin/`, `.claude-plugin/marketplace.json`); format not yet tested with `/plugin install` |
 
 A step that is not built exits with code 2 and the skill stops there.
 
@@ -103,6 +112,23 @@ with 226 citation comments.
 `merge 2026-11` on the two in-month eNSpect extracts: 14 incident tickets (12
 resolved), 11 patching events (all lower environments), Risks #45–#49 open.
 
+## Installing as a plugin
+
+The repo is also an internal plugin marketplace (`fda-internal`) carrying the
+skills and subagent as the `fda-status` plugin, for leads who want prompt
+updates without a `git pull`. In Claude Code:
+
+```
+/plugin marketplace add <this repo's git URL>
+/plugin install fda-status@fda-internal
+```
+
+A lead still works in a clone of this repo (the skills run `python -m
+fda_status` and read `config/`). After editing a skill, run
+`python scripts/build_plugin.py`; CI fails if `plugin/` is out of date. The
+layout follows the standard plugin format but has not yet been tested with a
+real `/plugin install`.
+
 ## Layout
 
 ```
@@ -117,6 +143,8 @@ fda_status/                    deterministic scripts (python -m fda_status ...)
 templates/                     official monthly Word template goes here (render uses a stand-in until then)
 scripts/headless-run.sh        non-interactive /monthly-report run (sync, draft, notify)
 scripts/schedule/              systemd timer and Windows Task Scheduler setup
+scripts/build_plugin.py        packages .claude/ skills as plugin/ (fda-status) + .claude-plugin/marketplace.json
+config/exports.yaml            ServiceNow / Jira export columns and mappings
 .github/workflows/ci.yml       pytest on every pull request
 tests/                         pytest, synthetic DOCX fixtures built in conftest.py
 inbox/ work/ out/ history/ publish/ audit.log    git-ignored: report content may hold CUI

@@ -19,3 +19,4 @@ jobs:
           python-version: "3.12"
       - run: pip install -e ".[dev]"
       - run: pytest -q
+      - run: python scripts/build_plugin.py --check

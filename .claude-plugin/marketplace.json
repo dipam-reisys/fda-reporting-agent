@@ -1,0 +1,14 @@
+{
+  "name": "fda-internal",
+  "owner": {
+    "name": "SCAIL monthly status report team"
+  },
+  "plugins": [
+    {
+      "name": "fda-status",
+      "source": "./plugin",
+      "description": "Drafts the SCAIL monthly status report from weekly and bi-weekly reports, with citations and lead approval.",
+      "version": "0.2.0"
+    }
+  ]
+}

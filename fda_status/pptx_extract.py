@@ -10,9 +10,11 @@ The same contract as docx_extract, for slide decks:
 - Speaker notes are kept, marked "(notes)": leads often put the detail there.
 - Table cell fills are kept (a RAG status may be only a colour); tables never
   go to the model, only a one-line summary.
-- Native charts become tables of their series; a chart that is a picture
-  cannot be read. A slide with pictures and no text is listed as a warning
-  (rendering it to an image for the model needs LibreOffice, not set up).
+- Native charts become tables of their series. A slide with pictures and no
+  text (a chart or SmartArt saved as an image) is rendered to PNG with
+  LibreOffice and pdftoppm when both are installed, and its [S<n>] line names
+  the image for the extractor to read ("source_type": "image" on its items);
+  without the tools it is listed as a warning.
 - Report header: a table whose first cell is "Project", or "Project:" /
   "Reporting Period:" / "Distributed On:" lines on the first slides.
 """
@@ -22,6 +24,9 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 from pathlib import Path
 
 from pptx import Presentation
@@ -30,6 +35,38 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 from .docx_extract import Extract, check_supported, norm_heading, parse_period, parse_us_date
 
 HEADER_KEYS = ("project", "reporting period", "distributed on")
+
+
+def renderer() -> tuple[str, str] | None:
+    """LibreOffice (to PDF) and poppler's pdftoppm (to PNG), when both are installed."""
+    soffice = shutil.which("soffice") or shutil.which("libreoffice")
+    pdftoppm = shutil.which("pdftoppm")
+    return (soffice, pdftoppm) if soffice and pdftoppm else None
+
+
+def render_slides(pptx: Path, slides: list[int], out_dir: Path) -> dict[int, Path]:
+    """Render the given slides to PNG; {} when the tools are missing or conversion fails."""
+    tools = renderer()
+    if not tools or not slides:
+        return {}
+    soffice, pdftoppm = tools
+    out_dir.mkdir(parents=True, exist_ok=True)
+    done: dict[int, Path] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            subprocess.run([soffice, "--headless", "--convert-to", "pdf", "--outdir", tmp, str(pptx)], check=True, capture_output=True, timeout=300)
+        except (subprocess.SubprocessError, OSError):
+            return {}
+        pdf = Path(tmp) / f"{pptx.stem}.pdf"
+        for n in slides:
+            target = out_dir / f"slide-{n}"
+            try:
+                subprocess.run([pdftoppm, "-png", "-r", "110", "-f", str(n), "-l", str(n), "-singlefile", str(pdf), str(target)], check=True, capture_output=True, timeout=120)
+            except (subprocess.SubprocessError, OSError):
+                continue
+            if target.with_suffix(".png").is_file():
+                done[n] = target.with_suffix(".png")
+    return done
 
 
 def _shapes(shapes):
@@ -71,7 +108,7 @@ def _chart_rows(chart) -> list[list[str]]:
     return rows
 
 
-def extract_pptx(path: Path | str, section_map: dict) -> Extract:
+def extract_pptx(path: Path | str, section_map: dict, image_dir: Path | None = None) -> Extract:
     path = Path(path)
     check_supported(path)
     sha = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -85,6 +122,7 @@ def extract_pptx(path: Path | str, section_map: dict) -> Extract:
     found: list[str] = []
     warnings: list[str] = []
     state = {"p": 0, "t": 0, "section": None, "sub": None}
+    picture_only: list[tuple[int, int]] = []
 
     def heading(text: str) -> bool:
         key = norm_heading(text)
@@ -160,7 +198,17 @@ def extract_pptx(path: Path | str, section_map: dict) -> Extract:
             for para in slide.notes_slide.notes_text_frame.paragraphs:
                 paragraph(para.text, notes=True)
         if pictures and not had_text:
-            warnings.append(f"slide {n} has only pictures: not read (charts or SmartArt saved as images)")
+            picture_only.append((n, len(lines) - 1))  # the slide's [S<n>] line
+
+    images: list[dict] = []
+    rendered = render_slides(path, [n for n, _ in picture_only], image_dir) if image_dir is not None else {}
+    for n, at in picture_only:
+        if n in rendered:
+            rel = f"{image_dir.name}/{rendered[n].name}"
+            lines[at] += f" (picture only; read the image: {rel})"
+            images.append({"slide": n, "anchor": f"S{n}", "image": rel})
+        else:
+            warnings.append(f"slide {n} has only pictures: not read (install LibreOffice and poppler to read it as an image)")
 
     body = "\n".join(lines).strip()
     content_sha = hashlib.sha256((body + json.dumps([t["rows"] for t in tables])).encode("utf-8")).hexdigest()
@@ -187,11 +235,12 @@ def extract_pptx(path: Path | str, section_map: dict) -> Extract:
         markdown=markdown,
         tables=tables,
         warnings=warnings,
+        images=images,
     )
 
 
-def extract_report(path: Path | str, section_map: dict) -> Extract:
-    """DOCX or PPTX, by suffix."""
+def extract_report(path: Path | str, section_map: dict, image_dir: Path | None = None) -> Extract:
+    """DOCX or PPTX, by suffix. Picture-only slides are rendered into image_dir when the tools exist."""
     from .docx_extract import extract_docx
 
-    return extract_pptx(path, section_map) if Path(path).suffix.lower() == ".pptx" else extract_docx(path, section_map)
+    return extract_pptx(path, section_map, image_dir) if Path(path).suffix.lower() == ".pptx" else extract_docx(path, section_map)

@@ -21,7 +21,10 @@
       "Write(./publish/**)",
       "Bash(python -m fda_status notify:*)",
       "Bash(python3 -m fda_status notify:*)",
-      "Bash(.venv/bin/python -m fda_status notify:*)"
+      "Bash(.venv/bin/python -m fda_status notify:*)",
+      "Bash(python -m fda_status purge:*)",
+      "Bash(python3 -m fda_status purge:*)",
+      "Bash(.venv/bin/python -m fda_status purge:*)"
     ]
   }
 }

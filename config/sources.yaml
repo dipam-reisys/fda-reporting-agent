@@ -17,6 +17,11 @@ paths:
   history: history    # history/<YYYY-MM>/ledger.json, one per published month
   publish: publish    # publish/<YYYY-MM>/ the posted monthly report
 
+# work/<YYYY-MM>/ may hold CUI: `python -m fda_status purge` deletes it this many
+# days after the month is published (history/ and publish/ are kept).
+retention:
+  work_days: 90
+
 graph:
   enabled: false
   tenant_id: ""             # Entra ID tenant
