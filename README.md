@@ -60,6 +60,8 @@ python -m fda_status evaluate 2026-10 --against "<October monthly>.docx" --thres
 
 ## What is built
 
+As of commit `32a34c9` on branch `build/phase-1` (not pushed; no remote yet).
+
 | Step | Skill | Script | Status |
 | --- | --- | --- | --- |
 | Ingest (DOCX and PPTX) | `/ingest` | `ingest` | Built; tested on the 6 sample reports and a synthetic deck |

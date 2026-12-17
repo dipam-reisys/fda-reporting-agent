@@ -10,6 +10,10 @@ All three build phases are coded, with 53 passing tests. November 2026 has
 run end to end (draft and render). What is left is inputs from people and
 switching on Graph and Teams once their registrations exist.
 
+Code: branch `build/phase-1`, latest build commit `32a34c9` (PPTX ingest,
+Word template, Graph and Teams, scheduled runs) on top of `870ad74` (Phase 1).
+Not pushed: the repo has no remote yet.
+
 | Component | Status | Where |
 | --- | --- | --- |
 | Skills, subagent, settings | Done | `.claude/`, `CLAUDE.md` |
