@@ -25,7 +25,7 @@ from pathlib import Path
 from docx import Document
 from docx.oxml.ns import qn
 
-SUPPORTED_SUFFIXES = {".docx"}  # .pptx is planned for a later phase
+SUPPORTED_SUFFIXES = {".docx", ".pptx"}  # .pptx is read by pptx_extract
 REJECTED_SUFFIXES = {
     ".docm": "macro-enabled Word file",
     ".pptm": "macro-enabled PowerPoint file",
@@ -174,7 +174,7 @@ def check_supported(path: Path) -> None:
     if suffix not in SUPPORTED_SUFFIXES:
         raise UnsupportedFile(f"unsupported file type {suffix or '(none)'}")
     if not zipfile.is_zipfile(path):
-        raise UnsupportedFile("not a valid DOCX: password-protected or damaged")
+        raise UnsupportedFile(f"not a valid {suffix[1:].upper()}: password-protected or damaged")
     with zipfile.ZipFile(path) as z:
         if any(n.lower().endswith("vbaproject.bin") for n in z.namelist()):
             raise UnsupportedFile("contains macros")

@@ -1,6 +1,6 @@
 """/ingest: find, identify, convert and hash every report for a month.
 
-Reads   inbox/<YYYY-MM>/<team>/*
+Reads   inbox/<YYYY-MM>/<team>/*.docx|*.pptx
 Writes  work/<YYYY-MM>/normalized/<team>/<stem>.md      anchored text for the model
         work/<YYYY-MM>/normalized/<team>/<stem>.json    header, period, tables
         work/<YYYY-MM>/manifest.json                    files, rejects, issues
@@ -19,7 +19,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from .config import Config, check_month, iter_projects
-from .docx_extract import UnsupportedFile, extract_docx, norm_heading
+from .docx_extract import UnsupportedFile, norm_heading
+from .pptx_extract import extract_report
 
 EXPECTED_PER_MONTH = {"weekly": 4, "biweekly": 2}
 FILENAME_DATE_SLACK = timedelta(days=3)
@@ -100,7 +101,7 @@ def ingest(cfg: Config, month: str) -> dict:
         for f in sorted(p for p in team_dir.iterdir() if p.is_file() and not p.name.startswith(("~$", "."))):
             rel = f"{team}/{f.name}"
             try:
-                ex = extract_docx(f, cfg.section_map)
+                ex = extract_report(f, cfg.section_map)
             except UnsupportedFile as e:
                 rejected.append({"file": rel, "team": team, "reason": str(e)})
                 issue("rejected_file", "warn", f"{rel}: {e}", file=rel)

@@ -409,3 +409,9 @@ def test_evaluate_scores_the_month_against_the_human_report(month, tmp_path, cap
     assert set(result["missed"]["risks"]) == {"eNSpect: Risk #43", "eNSpect: Risk #44"}
     assert result["missed"]["change_requests"] == ["1"]
     assert (month.month_dir("out", MONTH) / f"evaluation_{MONTH}.json").is_file()
+
+
+def test_acronym_check_skips_ticket_prefixes_and_dotnet():
+    from fda_status.checks import ACRONYM_RE
+
+    assert ACRONYM_RE.findall("ENSP-16761 on .NET 10 uses BIMO data") == ["BIMO"]

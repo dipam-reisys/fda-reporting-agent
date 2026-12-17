@@ -7,8 +7,9 @@ Template contract (templates/monthly.docx, the program office's own file):
 - One paragraph that holds only {{ body }}: the generated chapters go there,
   in the template's own Heading 1-3, List Bullet and Normal styles, so
   headers, fonts, numbering and logos stay as the program office set them.
-Until the official template is in templates/, a plain stand-in is generated
-and the result says template: "stand-in".
+`python -m fda_status make-template --from <monthly report>.docx` builds it
+from a human-made monthly report (fda_status/template.py). Without it, a plain
+stand-in is generated and the result says template: "stand-in".
 
 Body, from work/<month>/sections/ (written by /draft and /team-section):
 - _program.md first (chapters 1-3), then each team's <slug>.md in teams.yaml
@@ -50,6 +51,7 @@ NUMBERING_RE = re.compile(r"^\d+(\.\d+)*\s*")
 AUTHOR = "fda-status-agent"
 
 MILESTONE_HEADER = ["Milestone", "Status", "Due Date"]
+TABLE_STYLES = ("REI Table", "REI Table1", "Table Grid")  # the October report's own table style first
 
 
 def template_path(cfg: Config) -> Path:
@@ -118,8 +120,9 @@ class Body:
         if not rows:
             return
         t = self.doc.add_table(rows=1, cols=len(header))
-        if self._style("Table Grid") is not None:
-            t.style = self._style("Table Grid")
+        style = next((self._style(n) for n in TABLE_STYLES if self._style(n) is not None), None)
+        if style is not None:
+            t.style = style
         for i, h in enumerate(header):
             cell = t.rows[0].cells[i]
             cell.text = ""

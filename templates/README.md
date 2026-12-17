@@ -1,6 +1,12 @@
 # templates/
 
-`monthly.docx` goes here: a copy of the official SCAIL monthly status report,
+`monthly.docx` here was built on Dec 17, 2026 from the October 2026 report
+(`python -m fda_status make-template --from <that report>`): its title page,
+logo, table of contents and page headers, with the chapters replaced by
+`{{ body }}` and the month by `{{ report_month }}`. If the program office
+sends its own template, put it here instead, prepared as below.
+
+`monthly.docx` is a copy of the official SCAIL monthly status report,
 so headers, fonts, numbering and logos stay exactly as the program office
 expects. Until it is here, `python -m fda_status render` uses a plain stand-in
 and says `"template": "stand-in"`.

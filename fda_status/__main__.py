@@ -15,10 +15,13 @@ from .approval import Refused, approve, override, publish
 from .checks import run_checks
 from .config import check_month, load_config
 from .evaluate import evaluate
+from .graph import sync_inbox
+from .notify import notify
 from .ingest import ingest, summary
 from .merge import consolidate
 from .render import render
 from .seed import seed_ledger
+from .template import make_template
 from .validate import validate_file
 
 
@@ -35,6 +38,12 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
 
     p = sub.add_parser("ingest", help="find, convert and hash the month's reports")
+    p.add_argument("month", type=_month)
+
+    p = sub.add_parser("sync", help="download the month's reports from SharePoint through Graph (when switched on)")
+    p.add_argument("month", type=_month)
+
+    p = sub.add_parser("notify", help="post a draft-ready notice to Teams (scheduled runs only; when switched on)")
     p.add_argument("month", type=_month)
 
     p = sub.add_parser("validate", help="check one extract against the schema and its citations")
@@ -61,6 +70,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--note", default="")
     p.add_argument("--by", required=True)
 
+    p = sub.add_parser("make-template", help="build templates/monthly.docx from a human-made monthly report")
+    p.add_argument("--from", dest="source", required=True)
+    p.add_argument("--replace", action="store_true")
+
     p = sub.add_parser("render", help="fill the Word template from the drafted sections")
     p.add_argument("month", type=_month)
 
@@ -85,6 +98,10 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "ingest":
             result = summary(ingest(cfg, args.month))
+        elif args.cmd == "sync":
+            result = sync_inbox(cfg, args.month)
+        elif args.cmd == "notify":
+            result = notify(cfg, args.month)
         elif args.cmd == "validate":
             errors = validate_file(args.extract, cfg.month_dir("work", args.month))
             result = {"extract": args.extract, "valid": not errors, "errors": errors}
@@ -98,6 +115,8 @@ def main(argv: list[str] | None = None) -> int:
             result = run_checks(cfg, args.month, args.stage)
         elif args.cmd == "override":
             result = override(cfg, args.month, args.item, args.value, args.note, args.by)
+        elif args.cmd == "make-template":
+            result = make_template(cfg, args.source, args.replace)
         elif args.cmd == "render":
             result = render(cfg, args.month)
         elif args.cmd == "evaluate":

@@ -16,7 +16,7 @@ ordered task list, and the rules for changing this repo.
   summarizing and writing. Never compute counts or merge table rows yourself:
   run the script.
 - **No item without a citation.** Every extracted item cites an anchor from the
-  normalized report: `[P12]` paragraph, `[T3]` table, `[T3.r2]` table row.
+  normalized report: `[P12]` paragraph, `[S4]` slide, `[T3]` table, `[T3.r2]` table row.
   `python -m fda_status validate` rejects anything else.
 - **Never invent a status.** The SCAIL reports carry no red/amber/green status:
   leave `rag` null unless the report states one.
@@ -44,10 +44,14 @@ Run with the project venv active (`source .venv/bin/activate`). Each prints JSON
 | `python -m fda_status render 2026-11` | Fill the Word template: clean copy + review copy with citation comments | built (stand-in template until the official one is in `templates/`) |
 | `python -m fda_status seed 2026-10 --from <monthly.docx>` | Turn the last human-made monthly report into the first ledger | built (a lead runs it once) |
 | `python -m fda_status evaluate 2026-10 --against <monthly.docx>` | Score the agent's month against the human-made report | built |
+| `python -m fda_status make-template --from <monthly.docx>` | Build `templates/monthly.docx` from a human-made monthly report | built |
+| `python -m fda_status sync 2026-11` | Download the month's reports from SharePoint (Graph) | built; off until `graph.enabled` |
 | `python -m fda_status approve 2026-11 <report\|team> --by NAME` | Hash and lock | built |
 | `python -m fda_status publish 2026-11 --by NAME` | Post the approved report, save the ledger | built |
 
 Exit code 2 means the step is not built yet: tell the lead and stop that step.
+`python -m fda_status notify` (the Teams draft-ready notice) is for the
+scheduled script only: never run it.
 
 ## Layout
 
@@ -55,7 +59,7 @@ Exit code 2 means the step is not built yet: tell the lead and stop that step.
 - `config/section-map.yaml`: weekly heading text to canonical section to monthly subsection
 - `config/sources.yaml`: inbox / history / publish paths (synced SharePoint folders)
 - `schema/status.schema.json`: one extracted report
-- `inbox/<YYYY-MM>/<team>/`: the month's reports (read only, git-ignored)
+- `inbox/<YYYY-MM>/<team>/`: the month's reports, `.docx` or `.pptx` (read only, git-ignored)
 - `work/<YYYY-MM>/`: `manifest.json`, `normalized/`, `extracted/`, `consolidated/`, `sections/`, `overrides.json`, `approvals.json`
 - `out/<YYYY-MM>/`: draft DOCX and review checklist
 - `history/<YYYY-MM>/ledger.json`: each published month, read by the next run

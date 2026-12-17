@@ -1,0 +1,11 @@
+# Runs on the 5th of each month at 06:00, after teams have posted their last
+# weekly reports for the month. Change OnCalendar to fit the reporting calendar.
+[Unit]
+Description=Monthly SCAIL status report draft
+
+[Timer]
+OnCalendar=*-*-05 06:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

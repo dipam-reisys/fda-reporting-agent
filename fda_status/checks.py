@@ -41,13 +41,13 @@ from .validate import validate_file
 STYLE_GUIDE = Path(".claude/skills/draft/style-guide.md")
 CITE_COMMENT_RE = re.compile(r"<!--\s*cite:\s*(?P<body>.*?)\s*-->")
 ANY_COMMENT_RE = re.compile(r"<!--.*?-->")
-ONE_CITE_RE = re.compile(r"^(?P<file>.+?)\s+(?P<anchor>\[(?:P\d+|T\d+(?:\.r\d+)?)\]|counts|change_request_log)$")
-ANCHOR_RE = re.compile(r"^\[(P\d+|T\d+)(?:\.r(\d+))?\]$")
+ONE_CITE_RE = re.compile(r"^(?P<file>consolidated/\S+\.json)\s+(?P<field>\S.*)$|^(?P<rfile>.+?)\s+(?P<anchor>\[(?:P\d+|S\d+|T\d+(?:\.r\d+)?)\])$")
+ANCHOR_RE = re.compile(r"^\[(P\d+|S\d+|T\d+)(?:\.r(\d+))?\]$")
 DATE_TOKEN_RE = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b")
 ID_TOKEN_RE = re.compile(r"\b(?:[A-Z]{2,}-\d+|INC\d{5,}|\d+\.\d+\.\d+)\b")
-ACRONYM_RE = re.compile(r"\b[A-Z][A-Z&]{1,6}s?\b")
+ACRONYM_RE = re.compile(r"(?<![.\w-])[A-Z][A-Z&]{1,6}s?\b(?!-\d)")  # not a ticket prefix (ENSP-16761) or .NET
 UNCITED_OK_RE = re.compile(r"^(#|\|)|^(n/?a|none|no \w+( \w+)? to report)\.?$", re.I)
-ALWAYS_OK = {"FDA", "SCAIL", "REI", "AWS", "UI", "API", "DB", "PDF", "ID", "IDS", "OK", "US", "FY", "OCI", "OII", "CDER", "AM", "PM", "N/A", "NA", "TBD", "QA", "DEV", "PROD", "SIRCE"}
+ALWAYS_OK = {"FDA", "SCAIL", "REI", "AWS", "UI", "API", "DB", "PDF", "ID", "IDS", "OK", "US", "FY", "OCI", "OII", "CDER", "AM", "PM", "N/A", "NA", "TBD", "QA", "DEV", "PROD", "SIRCE", "SQL", "REST", "HTML", "JSON", "XML", "URL", "SSO", "IT"}
 
 
 def _read(path: Path, default):
@@ -173,6 +173,10 @@ def _anchor_text(work: Path, manifest: dict, file: str, anchor: str) -> str | No
             if line.startswith(f"[{base}] "):
                 return line
         return None
+    if base.startswith("S"):  # a whole slide: its lines up to the next slide
+        text = md_path.read_text(encoding="utf-8")
+        m = re.search(rf"^\[{base}\] .*?(?=^\[S\d+\] |\Z)", text, re.M | re.S)
+        return m.group(0) if m else None
     sidecar = _read(md_path.with_suffix(".json"), {"tables": []})
     table = next((t for t in sidecar["tables"] if t["anchor"] == base), None)
     if table is None:
@@ -229,12 +233,14 @@ def _qa(cfg: Config, month: str, work: Path, manifest: dict) -> list[dict]:
             for c in cites:
                 cm = ONE_CITE_RE.match(c)
                 if not cm:
-                    found.append(_issue("bad_citation", "block", f"{where}: citation {c!r} is not '<file> [P12]'", file=path.name, line=n))
+                    found.append(_issue("bad_citation", "block", f"{where}: citation {c!r} is not '<file> [P12]' or 'consolidated/<project>.json <field>'", file=path.name, line=n))
                     continue
-                if cm["file"].startswith("consolidated/"):
+                if cm["file"]:
+                    if not (work / cm["file"]).is_file():
+                        found.append(_issue("citation_not_found", "block", f"{where}: {cm['file']} does not exist", file=path.name, line=n))
                     sources_text.append(None)
                     continue
-                t = _anchor_text(work, manifest, cm["file"], cm["anchor"])
+                t = _anchor_text(work, manifest, cm["rfile"], cm["anchor"])
                 if t is None:
                     found.append(_issue("citation_not_found", "block", f"{where}: {c} is not in this month's reports", file=path.name, line=n))
                 sources_text.append(t)

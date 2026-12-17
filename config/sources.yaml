@@ -7,11 +7,27 @@
 # On a Windows workstation use the Windows path instead (C:/Users/<you>/...).
 # Library names are an open question in the technical approach.
 #
-# Phase 3 replaces the sync with Microsoft Graph (Sites.Selected) and this file
-# gains site and library IDs instead of paths.
+# Phase 3: Microsoft Graph in place of the sync (fda_status/graph.py), and a
+# draft-ready notice to Teams (fda_status/notify.py). Both stay off until the
+# app registration and webhook exist; secrets come from environment variables.
 paths:
   inbox: inbox        # inbox/<YYYY-MM>/<team>/*.docx
   work: work          # derived files: normalized/, extracted/, consolidated/, sections/
   out: out            # drafts and review checklists
   history: history    # history/<YYYY-MM>/ledger.json, one per published month
   publish: publish    # publish/<YYYY-MM>/ the posted monthly report
+
+graph:
+  enabled: false
+  tenant_id: ""             # Entra ID tenant
+  client_id: ""             # app registration with Sites.Selected
+  authority_host: login.microsoftonline.com   # GCC High: login.microsoftonline.us
+  graph_host: graph.microsoft.com             # GCC High: graph.microsoft.us
+  inbox:   {drive_id: "", folder: "Status Reports/Weekly"}        # read: <folder>/<YYYY-MM>/<team>/
+  publish: {drive_id: "", folder: "Status Reports/Monthly"}       # write: <folder>/<YYYY-MM>/
+  history: {drive_id: "", folder: "Status Reports/Run History"}   # write: <folder>/<YYYY-MM>/ledger.json
+
+teams:
+  enabled: false
+  webhook_env: FDA_TEAMS_WEBHOOK   # environment variable holding the webhook URL
+  review_link: ""                  # e.g. https://<tenant>.sharepoint.com/sites/<site>/Shared Documents/Review/{month}

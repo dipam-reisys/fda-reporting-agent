@@ -18,7 +18,10 @@
       "Read(./inbox/**)",
       "Write(./inbox/**)",
       "Write(./history/**)",
-      "Write(./publish/**)"
+      "Write(./publish/**)",
+      "Bash(python -m fda_status notify:*)",
+      "Bash(python3 -m fda_status notify:*)",
+      "Bash(.venv/bin/python -m fda_status notify:*)"
     ]
   }
 }

@@ -111,4 +111,14 @@ def publish(cfg: Config, month: str, by: str, replace: bool = False) -> dict:
     shutil.copy2(report, dest)
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     ledger_path.write_text(json.dumps(ledger, indent=2), encoding="utf-8")
-    return {"published": str(dest), "ledger": str(ledger_path), "sha256": current}
+    result = {"published": str(dest), "ledger": str(ledger_path), "sha256": current}
+
+    from .graph import upload_published  # Phase 3: SharePoint through Graph, when switched on
+
+    try:
+        uploaded = upload_published(cfg, month, dest, ledger_path)
+        if uploaded:
+            result["sharepoint"] = uploaded
+    except Refused as e:
+        result["sharepoint_error"] = f"published locally, but the SharePoint upload failed: {e}"
+    return result

@@ -8,10 +8,12 @@ dependencies = [
     "docxtpl>=0.18",
     "PyYAML>=6",
     "jsonschema>=4.21",
+    "python-pptx>=1.0",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+graph = ["cryptography>=42", "PyJWT>=2.8"]  # certificate sign-in to Microsoft Graph
 
 [build-system]
 requires = ["setuptools>=68"]

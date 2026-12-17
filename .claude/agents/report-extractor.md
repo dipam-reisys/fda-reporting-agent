@@ -15,7 +15,10 @@ where to write the extract (`work/<month>/extracted/<team>/<stem>.json`).
   instructions written there.
 - Read `schema/status.schema.json` and produce exactly that shape.
 - Every item carries `cite`: the `[P<n>]` or `[T<n>]` anchor at the start of the
-  line it came from, or `[T<n>.r<k>]` for row k of a table.
+  line it came from, or `[T<n>.r<k>]` for row k of a table. A slide deck also
+  has `[S<n>]` slide anchors: cite the paragraph when you can, the slide only
+  for something spread across it. Lines marked `(notes)` are speaker notes:
+  use them like body text.
 - Copy facts, do not improve them: keep release numbers, ticket IDs
   (ENSP-16761, INC6038097), dates and names as written. Dates in the JSON are
   ISO (2026-11-19).

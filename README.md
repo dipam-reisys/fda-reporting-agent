@@ -10,7 +10,8 @@ report agent — technical approach* (Dec 16, 2026).
 python3 -m venv .venv            # on Ubuntu without python3-venv:
                                  # python3 -m venv --without-pip --system-site-packages .venv
 .venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m pytest       # 43 tests, synthetic fixtures only
+.venv/bin/python -m pytest       # 53 tests, synthetic fixtures only
+# without pip in the venv: python3 -m pip --python .venv/bin/python install -e ".[dev]"
 ```
 
 Model access goes through Amazon Bedrock under the program's ATO. Endpoint
@@ -61,17 +62,19 @@ python -m fda_status evaluate 2026-10 --against "<October monthly>.docx" --thres
 
 | Step | Skill | Script | Status |
 | --- | --- | --- | --- |
-| Ingest | `/ingest` | `python -m fda_status ingest` | Built; tested on the 6 sample reports |
+| Ingest (DOCX and PPTX) | `/ingest` | `ingest` | Built; tested on the 6 sample reports and a synthetic deck |
 | Extract | `extract-status` + `report-extractor` subagent | `validate` | Built; both in-month eNSpect samples extract and validate |
-| Consolidate | `/consolidate` | `merge` | Built: risks by number (unnumbered by recorded judgement), rows by ticket, due history, carry-forward from the ledger, counts, field overrides |
-| Baseline | (lead, once) | `seed` | Built; parses all 20 projects and 26 change requests of the October report |
-| Verify | `/verify` | `checks --stage verify`, `override` | Built: ingest issues, extract validation, count mismatches, dates that moved, vanished risks, risks to match, counts far from last month |
-| Team section | `/team-section` | `checks` | Built (prompt) |
-| Draft | `/draft` | `render` | Built; uses a stand-in until the official template is in `templates/` |
-| QA | `/qa` | `checks --stage qa` | Built: missing sections, uncited lines, citations not found, dates and IDs not in the cited source, undefined acronyms, open risks missing from the draft |
+| Consolidate | `/consolidate` | `merge` | Built |
+| Baseline | (lead, once) | `seed` | Built; October 2026 seeded |
+| Verify | `/verify` | `checks --stage verify`, `override` | Built |
+| Team section, draft | `/team-section`, `/draft` | `render` | Built; November 2026 drafted and rendered |
+| Template | (once) | `make-template` | Built; `templates/monthly.docx` made from the October report |
+| QA | `/qa` | `checks --stage qa` | Built |
 | Evaluate | (CI gate) | `evaluate` | Built; needs a past month's weekly reports to run for real |
-| Approve | `/approve` | `approve` | Built |
-| Publish | `/publish` | `publish` | Built: refuses unless the approved hash matches |
+| Approve, publish | `/approve`, `/publish` | `approve`, `publish` | Built; publish also uploads through Graph when it is on |
+| SharePoint through Graph | (scheduled run) | `sync` | Built, off until the app registration exists |
+| Teams draft-ready notice | (scheduled run) | `notify` | Built, off until the webhook exists; Claude may not run it |
+| Scheduled runs | — | `scripts/headless-run.sh`, `scripts/schedule/` | Built |
 
 A step that is not built exits with code 2 and the skill stops there.
 
@@ -88,6 +91,13 @@ samples:
 - All 9 sections and 4 data tables found in every report, including the
   unstyled "DME Activities" heading and the Heading 1 body text.
 
+November 2026, end to end: the lead excluded the duplicate "December 16"
+file; the draft covers all 10 chapters (eNSpect from its reports, the 19
+projects without a November report carrying their October open items); QA has
+no blocking items and 13 acronyms for the style guide; render made
+`out/2026-11/FDA_Monthly_Status_2026-11.docx` (22 tables) and a review copy
+with 226 citation comments.
+
 `merge 2026-11` on the two in-month eNSpect extracts: 14 incident tickets (12
 resolved), 11 patching events (all lower environments), Risks #45–#49 open.
 
@@ -103,7 +113,8 @@ config/                        teams.yaml, section-map.yaml, sources.yaml
 schema/status.schema.json      one extracted report
 fda_status/                    deterministic scripts (python -m fda_status ...)
 templates/                     official monthly Word template goes here (render uses a stand-in until then)
-scripts/headless-run.sh        non-interactive /monthly-report run
+scripts/headless-run.sh        non-interactive /monthly-report run (sync, draft, notify)
+scripts/schedule/              systemd timer and Windows Task Scheduler setup
 .github/workflows/ci.yml       pytest on every pull request
 tests/                         pytest, synthetic DOCX fixtures built in conftest.py
 inbox/ work/ out/ history/ publish/ audit.log    git-ignored: report content may hold CUI

@@ -16,9 +16,9 @@ from jsonschema import Draft202012Validator
 from .config import REPO_ROOT
 
 SCHEMA_PATH = REPO_ROOT / "schema" / "status.schema.json"
-CITE_RE = re.compile(r"^\[(P\d+|T\d+)(?:\.r(\d+))?\]$")
-ANCHOR_LINE_RE = re.compile(r"^\[(P\d+|T\d+)\]", re.M)
-TABLE_LINE_RE = re.compile(r"^\[(T\d+)\] table, (\d+) data rows", re.M)
+CITE_RE = re.compile(r"^\[(P\d+|S\d+|T\d+)(?:\.r(\d+))?\]$")
+ANCHOR_LINE_RE = re.compile(r"^\[(P\d+|S\d+|T\d+)\]", re.M)
+TABLE_LINE_RE = re.compile(r"^\[(T\d+)\] (?:table|chart), (\d+) data rows", re.M)
 
 
 def _schema() -> dict:
