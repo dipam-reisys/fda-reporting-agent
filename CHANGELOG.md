@@ -4,6 +4,23 @@ The `fda-status` plugin and the `fda_status` package share one version
 (`pyproject.toml`). Rebuild the plugin after any skill change:
 `python scripts/build_plugin.py`.
 
+## 0.2.2 (Dec 17, 2026)
+
+First real test: the generated November 2026 report against the human-made
+November report (submitted Dec 10), eNSpect only (the one project with
+November input reports).
+
+- `compare`: item-by-item comparison with a human-made monthly report,
+  restricted to projects with input reports; each human item is found,
+  missed (in the inputs but not generated) or not in the inputs.
+- Fixes it found: rows dated after the month (December patching windows, an
+  incident opened 12/1) are kept apart, not counted; counts no longer include
+  rows carried from last month; the milestone table shows open milestones
+  only, without sprints; risks are drafted with their mitigation plans.
+- QA blocks a number that no longer matches the merged counts; verify warns
+  about open milestones with no date and patching windows that ended but are
+  still Pending.
+
 ## 0.2.1 (Dec 17, 2026)
 
 - A PreToolUse hook (`.claude/hooks/block_lead_only.py`) blocks Claude from

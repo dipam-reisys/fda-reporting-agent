@@ -22,6 +22,11 @@ Arguments: $ARGUMENTS (team slug from `config/teams.yaml`, then the month).
    `<!-- cite: sirce/Bi-Weekly Status Report eNSpect December 2.docx [P12] -->`;
    several sources are separated by `;`. A count from the script cites
    `consolidated/<project>.json counts`. A line with no source is not written.
+   Risks: one bullet per risk, with the report's own words for every field:
+   `**Risk #45** (Status: Open): <Description>. Mitigation Plan: <plan>.
+   Trigger Date: 8/15/27.`, plus `Update: ...` when the report has one,
+   each cited to its own line. Never shorten a description or drop the
+   mitigation plan.
    Never write tables: render adds the milestone table under Upcoming
    Activities and the incident and patching tables under O&M Activities from
    the consolidated record.

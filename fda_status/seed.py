@@ -59,8 +59,9 @@ def _iso(text: str) -> str | None:
     return d.isoformat() if d else None
 
 
-def _risk_status(update: str, status: str) -> str:
-    s = (status or "").lower()
+def _risk_status(update: str, status: str, title: str = "") -> str:
+    m = re.search(r"status:\s*(\w+)", title or "", re.I)  # "Risk #45 (Status: OPEN)"
+    s = (status or (m.group(1) if m else "")).lower()
     if "closed" in s or s.strip() == "close":
         return "closed"
     if "recommended status: close" in (update or "").lower():
@@ -89,7 +90,7 @@ def build_ledger(cfg: Config, month: str, source: Path | str) -> tuple[dict, dic
     def close_risk() -> None:
         nonlocal risk, last_field
         if risk is not None and rec() is not None:
-            risk["status"] = _risk_status(risk.get("update", ""), risk.pop("_status", ""))
+            risk["status"] = _risk_status(risk.get("update", ""), risk.pop("_status", ""), risk.get("title", ""))
             rec()["risks_issues"].append(risk)
         risk, last_field = None, None
 
@@ -125,6 +126,7 @@ def build_ledger(cfg: Config, month: str, source: Path | str) -> tuple[dict, dic
                             "risks_issues": [],
                             "incidents": {"header": [], "rows": []},
                             "patching": {"header": [], "rows": []},
+                            "text": {},  # subsection -> its lines and table rows, for compare
                         },
                     )
                     state.update(project=key, sub=None)
@@ -141,6 +143,8 @@ def build_ledger(cfg: Config, month: str, source: Path | str) -> tuple[dict, dic
                     if m.group(2):
                         program["counts"]["tier3_total"] = int(m.group(2).replace(",", ""))
                     program["counts"]["tier3_cite"] = cite
+            if rec() is not None and state["sub"]:
+                rec()["text"].setdefault(state["sub"], []).append(text)
             if not (rec() is not None and state["sub"] and "risk" in state["sub"].lower()):
                 continue
             start = RISK_START_RE.match(text)
@@ -173,6 +177,8 @@ def build_ledger(cfg: Config, month: str, source: Path | str) -> tuple[dict, dic
             state["t"] += 1
             anchor = f"T{state['t']}"
             rows, _fills = _table_rows(el)
+            if rec() is not None and state["sub"]:
+                rec()["text"].setdefault(state["sub"], []).extend(" | ".join(clean(c) for c in r) for r in rows[1:])
             if len(rows) < 2:
                 continue
             header = [clean(c) for c in rows[0]]

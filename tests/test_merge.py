@@ -139,6 +139,7 @@ def test_merge_unions_table_rows_by_ticket_and_counts_by_script(month):
         "patching_events": 3,
         "patching_production": 1,
         "patching_lower": 2,
+        "incidents_carried_open": 0,
     }
     inc = next(r for r in rec["incidents"]["rows"] if r["key"] == "INC6038097")
     assert re.match(r"\[T\d+\.r1\]", inc["sources"][0]["cite"])
@@ -177,6 +178,7 @@ def test_merge_carries_last_months_open_items(month):
     assert ids["Risk #44"]["carried"] and not ids["Risk #44"]["seen_this_month"]
     assert "Risk #43" not in ids  # closed last month: not carried
     assert any(r["key"] == "INC6034469" and r["carried"] for r in rec["incidents"]["rows"])
+    assert rec["counts"]["incidents_carried_open"] == 1 and rec["counts"]["incidents"] == 2  # carried row not counted as this month's
     assert rec["milestones"][0]["last_month_due"] == "2027-01-07"
     program = json.loads((month.month_dir("work", MONTH) / "consolidated" / "_program.json").read_text())
     assert program["change_request_log"]["rows"][0]["cells"] == ["1", "Bulk printing"] and program["baseline"] == "2026-10"
@@ -420,3 +422,17 @@ def test_acronym_check_skips_ticket_prefixes_and_dotnet():
     from fda_status.checks import ACRONYM_RE
 
     assert ACRONYM_RE.findall("ENSP-16761 on .NET 10 uses BIMO data") == ["BIMO"]
+
+
+def test_qa_blocks_a_count_that_no_longer_matches_the_merge(month):
+    consolidate(month, MONTH)
+    sec = month.month_dir("work", MONTH) / "sections"
+    sec.mkdir(parents=True, exist_ok=True)
+    (sec / "_program.md").write_text(
+        "# Program Update\n\n### Executive Summary of Major Accomplishments\n\n"
+        "- 1 of 2 incident tickets were resolved. <!-- cite: consolidated/_program.json counts -->\n"
+        "- 1 of 14 incident tickets were resolved. <!-- cite: consolidated/_program.json counts -->\n"
+        "- No Tier 3 input was received for November 2026. <!-- cite: consolidated/_program.json counts -->\n"
+    )
+    stale = [i for i in run_checks(month, MONTH, "qa")["open"] if i["code"] == "count_not_in_consolidated"]
+    assert len(stale) == 1 and "14 is not one of the counts" in stale[0]["detail"]

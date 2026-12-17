@@ -14,6 +14,7 @@ from . import audit
 from .approval import Refused, approve, override, publish
 from .checks import run_checks
 from .config import check_month, load_config
+from .compare import compare
 from .deck import build_deck
 from .evaluate import evaluate
 from .graph import sync_inbox
@@ -76,6 +77,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--note", default="")
     p.add_argument("--by", required=True)
 
+    p = sub.add_parser("compare", help="item-by-item comparison with the human-made monthly report")
+    p.add_argument("month", type=_month)
+    p.add_argument("--against", required=True)
+    p.add_argument("--summary", action="store_true", help="scores and counts only (for CI logs)")
+
     p = sub.add_parser("deck", help="build the PPTX briefing from the month's draft")
     p.add_argument("month", type=_month)
 
@@ -130,6 +136,10 @@ def main(argv: list[str] | None = None) -> int:
             result = run_checks(cfg, args.month, args.stage)
         elif args.cmd == "override":
             result = override(cfg, args.month, args.item, args.value, args.note, args.by)
+        elif args.cmd == "compare":
+            result = compare(cfg, args.month, args.against)
+            if args.summary:
+                result = {k: result[k] for k in ("month", "projects_compared", "scores", "counts")}
         elif args.cmd == "deck":
             result = build_deck(cfg, args.month)
         elif args.cmd == "make-template":

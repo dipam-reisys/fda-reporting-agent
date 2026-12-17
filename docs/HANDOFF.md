@@ -7,7 +7,9 @@ agents in this repo cannot open.
 ## Status
 
 All three build phases and every feature in the design are coded (version
-0.2.1), with 75 passing tests. November 2026 has
+0.2.2), with 80 passing tests. The generated November 2026 report has been
+compared with the real November report (eNSpect, the one project with input
+reports): everything in both is found; see README "Results". November 2026 has
 run end to end (draft and render). What is left is inputs from people and
 switching on Graph and Teams once their registrations exist.
 
@@ -40,6 +42,7 @@ Not pushed: the repo has no remote yet.
 | Plugin and marketplace | Done; format not yet tested with `/plugin install` | `scripts/build_plugin.py`, `plugin/`, `.claude-plugin/` |
 | Hook blocking lead-only commands | Done | `.claude/hooks/block_lead_only.py`, `.claude/settings.json` |
 | Evaluation gate in CI | Done; needs the in-boundary runner | `.github/workflows/evaluate.yml` |
+| Comparison with a human-made report | Done; run on November 2026 | `fda_status/compare.py` |
 
 ## Inputs still needed, in order
 

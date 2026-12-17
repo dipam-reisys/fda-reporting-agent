@@ -13,6 +13,9 @@ verify (before drafting):
 - a risk open in last month's ledger, absent this month without a Closed status
   (only for projects that reported this month)
 - an incident or patching count far from last month's (half or double)
+- an open milestone with no due date, and a patching window that ended within
+  the month but is still Pending: the lead may know the date or the result
+  (the November 2026 report had both from outside the weekly reports)
 - with a ServiceNow export: a report's ticket missing from it, and resolved
   counts that differ; with a Jira export: a DME ticket ID missing from it
 
@@ -21,7 +24,8 @@ qa (after drafting):
 - a draft line with no citation, or a citation in the wrong format
 - a citation to a report or anchor that does not exist
 - a date, release number or ticket ID in a line that its cited source does not
-  contain
+  contain; a number in a line citing a consolidated record's counts that is
+  not one of those counts (a stale count after a re-merge)
 - an acronym that is not in .claude/skills/draft/style-guide.md
 - an open risk in the consolidated record that the team's section never names
 - extract items marked low confidence
@@ -30,15 +34,28 @@ qa (after drafting):
 
 from __future__ import annotations
 
+import calendar
 import hashlib
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 from . import exports
 from .config import Config, iter_projects
 from .merge import PROGRAM_KEY, _rid_key, load_ledger, project_key
-from .tables import norm_key
+from .tables import is_done, norm_key
+
+
+def _row_dates(cell: str) -> list[date]:
+    out = []
+    for m in re.finditer(r"(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})", cell or ""):
+        mo, d, y = (int(g) for g in m.groups())
+        try:
+            out.append(date(y + 2000 if y < 100 else y, mo, d))
+        except ValueError:
+            pass
+    return out
 from .validate import validate_file
 
 STYLE_GUIDE = Path(".claude/skills/draft/style-guide.md")
@@ -48,6 +65,8 @@ ONE_CITE_RE = re.compile(r"^(?P<file>consolidated/\S+\.json)\s+(?P<field>\S.*)$|
 ANCHOR_RE = re.compile(r"^\[(P\d+|S\d+|T\d+)(?:\.r(\d+))?\]$")
 DATE_TOKEN_RE = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\b")
 ID_TOKEN_RE = re.compile(r"\b(?:[A-Z]{2,}-\d+|INC\d{5,}|\d+\.\d+\.\d+)\b")
+LABEL_NUM_RE = re.compile(r"(?i)\b(?:tier|phase|gate|chapter|option year|oy|release|sprint|risk)\s*#?\s*\d+")  # names, not counts
+COUNT_RE = re.compile(r"(?<![\w./#-])\d+(?![\w./-])")
 ACRONYM_RE = re.compile(r"(?<![.\w-])[A-Z][A-Z&]{1,6}s?\b(?!-\d)")  # not a ticket prefix (ENSP-16761) or .NET
 UNCITED_OK_RE = re.compile(r"^(#|\|)|^(n/?a|none|no \w+( \w+)? to report)\.?$", re.I)
 ALWAYS_OK = {"FDA", "SCAIL", "REI", "AWS", "UI", "API", "DB", "PDF", "ID", "IDS", "OK", "US", "FY", "OCI", "OII", "CDER", "AM", "PM", "N/A", "NA", "TBD", "QA", "DEV", "PROD", "SIRCE", "SQL", "REST", "HTML", "JSON", "XML", "URL", "SSO", "IT"}
@@ -79,6 +98,8 @@ def _verify_consolidated(cfg: Config, month: str, work: Path) -> list[dict]:
     ledger = load_ledger(cfg, month)
     last_projects = (ledger or {}).get("projects", {})
 
+    y, mo = (int(x) for x in month.split("-"))
+    month_end = date(y, mo, calendar.monthrange(y, mo)[1])
     snow = exports.load(work, "servicenow")
     snow_numbers = {t["number"] for t in snow["tickets"]} if snow else set()
     jira = exports.load(work, "jira")
@@ -127,6 +148,16 @@ def _verify_consolidated(cfg: Config, month: str, work: Path) -> list[dict]:
                     )
                 )
         if rec.get("reports"):
+            for m in rec.get("milestones", []):
+                if m.get("seen_this_month") and not m.get("due") and not is_done(m.get("status", "")) and not re.match(r"(?i)sprint\b", m["name"]):
+                    src = m["sources"][-1] if m.get("sources") else {}
+                    found.append(_issue("milestone_no_date", "warn", f"{name}: '{m['name']}' is {m.get('status') or 'open'} with no due date in the reports ({src.get('file')} {src.get('cite')}): ask the lead for it", project=name))
+            pat_header = rec.get("patching", {}).get("header", [])
+            for r in rec.get("patching", {}).get("rows", []):
+                dates = [d for d in (_row_dates(r["cells"][0]) if r.get("cells") else [])]
+                if r.get("seen_this_month") and dates and dates[-1] <= month_end and not is_done(r.get("status", "")):
+                    src = r["sources"][-1]
+                    found.append(_issue("patching_outcome_unknown", "warn", f"{name}: patching window {r['cells'][0]} ended {dates[-1]} but the reports still say {r.get('status') or 'nothing'!r} ({src['file']} {src['cite']}): ask the lead for the result", project=name))
             for r in rec.get("risks_issues", []):
                 if r.get("carried") and not r.get("seen_this_month") and r.get("status") != "closed":
                     src = (r.get("sources") or [{}])[0]
@@ -266,8 +297,16 @@ def _qa(cfg: Config, month: str, work: Path, manifest: dict) -> list[dict]:
                     found.append(_issue("bad_citation", "block", f"{where}: citation {c!r} is not '<file> [P12]' or 'consolidated/<project>.json <field>'", file=path.name, line=n))
                     continue
                 if cm["file"]:
-                    if not (work / cm["file"]).is_file():
+                    cfile = work / cm["file"]
+                    if not cfile.is_file():
                         found.append(_issue("citation_not_found", "block", f"{where}: {cm['file']} does not exist", file=path.name, line=n))
+                    elif cm["field"].split()[0] == "counts":
+                        counts = _read(cfile, {}).get("counts") or {}
+                        allowed = {v for v in counts.values() if isinstance(v, int)}
+                        bare = LABEL_NUM_RE.sub(" ", ID_TOKEN_RE.sub(" ", DATE_TOKEN_RE.sub(" ", prose)))
+                        stated = {int(x) for x in COUNT_RE.findall(bare) if not 1990 <= int(x) <= 2100}  # not a year
+                        for x in sorted(stated - allowed):
+                            found.append(_issue("count_not_in_consolidated", "block", f"{where}: {x} is not one of the counts in {cm['file']} ({sorted(allowed)})", file=path.name, line=n))
                     sources_text.append(None)
                     continue
                 t = _anchor_text(work, manifest, cm["rfile"], cm["anchor"])

@@ -10,7 +10,7 @@ report agent — technical approach* (Dec 16, 2026).
 python3 -m venv .venv            # on Ubuntu without python3-venv:
                                  # python3 -m venv --without-pip --system-site-packages .venv
 .venv/bin/python -m pip install -e ".[dev]"
-.venv/bin/python -m pytest       # 75 tests, synthetic fixtures only
+.venv/bin/python -m pytest       # 80 tests, synthetic fixtures only
 # without pip in the venv: python3 -m pip --python .venv/bin/python install -e ".[dev]"
 ```
 
@@ -64,7 +64,7 @@ python -m fda_status evaluate 2026-10 --against "<October monthly>.docx" --thres
 
 ## What is built
 
-As of version 0.2.1 on branch `build/phase-1` (not pushed; no remote yet).
+As of version 0.2.2 on branch `build/phase-1` (not pushed; no remote yet).
 
 | Step | Skill | Script | Status |
 | --- | --- | --- | --- |
@@ -77,6 +77,7 @@ As of version 0.2.1 on branch `build/phase-1` (not pushed; no remote yet).
 | Template | (once) | `make-template` | Built; `templates/monthly.docx` made from the October report |
 | QA | `/qa` | `checks --stage qa` | Built |
 | Evaluate | (CI gate) | `evaluate` | Built; needs a past month's weekly reports to run for real |
+| Compare with a human-made report | (test) | `compare` | Built; run for real on November 2026 (see below) |
 | Approve, publish | `/approve`, `/publish` | `approve`, `publish` | Built; publish also uploads through Graph when it is on |
 | SharePoint through Graph | (scheduled run) | `sync` | Built, off until the app registration exists |
 | Teams draft-ready notice | (scheduled run) | `notify` | Built, off until the webhook exists; Claude may not run it |
@@ -109,6 +110,19 @@ projects without a November report carrying their October open items); QA has
 no blocking items and 13 acronyms for the style guide; render made
 `out/2026-11/FDA_Monthly_Status_2026-11.docx` (22 tables) and a review copy
 with 226 citation comments.
+
+**Tested against the real November 2026 report** (submitted Dec 10), eNSpect
+only, the one project with November input reports:
+`python -m fda_status compare 2026-11 --against "<December 10 report>.docx"`.
+Every item of the human report that is in the two input reports is in the
+generated one: 27 ticket and release IDs, 18 lines, 3 milestones, 5 risks
+(trigger dates match) and 21 incident and patching rows. Not in the inputs
+(the human had another report and newer news): 2 tickets, 8 lines, 1
+milestone, 2 milestone dates and 5 patching results; verify now asks the lead
+for those dates and results. The test also found and fixed four gaps: rows
+dated after the month were counted, carried rows were counted as the month's,
+sprints and completed milestones were in the milestone table, and risks were
+drafted without mitigation plans.
 
 `merge 2026-11` on the two in-month eNSpect extracts: 14 incident tickets (12
 resolved), 11 patching events (all lower environments), Risks #45–#49 open.

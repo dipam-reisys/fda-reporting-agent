@@ -7,6 +7,7 @@ so a row is keyed, classified and counted the same way in both.
 from __future__ import annotations
 
 import re
+from datetime import date
 
 INCIDENT_RE = re.compile(r"\b(INC|RITM|PRB|CHG|TASK)\d{5,}\b", re.I)
 DONE_WORDS = ("resolved", "closed", "complete", "cancel", "pass", "done", "deployed")
@@ -90,3 +91,21 @@ def is_production(env: str) -> bool:
     """Production, not pre-production, non-production or test."""
     e = re.sub(r"(pre|non)[\s-]?prod(uction)?", " ", clean(env).lower())
     return bool(re.search(r"\bprod(uction)?\b", e))
+
+
+_ROW_DATE_RE = re.compile(r"(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})")
+
+
+def row_date(kind: str, header: list[str], row: list[str]) -> date | None:
+    """When a row happened: the incident's Date Opened, the patching window's start date."""
+    i = column(header, "date opened", "opened") if kind == "incidents" else 0
+    if i is None or i >= len(row):
+        return None
+    m = _ROW_DATE_RE.search(row[i])
+    if not m:
+        return None
+    mo, d, y = (int(g) for g in m.groups())
+    try:
+        return date(y + 2000 if y < 100 else y, mo, d)
+    except ValueError:
+        return None

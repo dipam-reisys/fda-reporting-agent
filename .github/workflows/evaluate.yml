@@ -46,6 +46,11 @@ jobs:
           --against "${{ vars.EVAL_HUMAN_REPORT }}"
           --threshold "${{ vars.EVAL_THRESHOLD || '0.9' }}"
           --summary
+      - name: Compare item by item (scores only in the log)
+        if: always()
+        run: >
+          .venv/bin/python -m fda_status compare "$MONTH"
+          --against "${{ vars.EVAL_HUMAN_REPORT }}" --summary
       - name: Remove report content from the runner
         if: always()
         run: rm -rf inbox work out history publish audit.log

@@ -10,7 +10,9 @@ Rules (technical approach, "Monthly consolidation rules"), the same every month:
   seen_this_month: false, so /verify can ask the lead about it.
 - Milestones: match by name; keep the latest status and dates; keep every due
   date seen (due_history) and last month's due (last_month_due).
-- Incidents and patching: union of the table rows named by each extract's
+- Incidents and patching: rows dated after the month (opened, or a window
+  starting, after its last day) are kept apart in after_month, not counted.
+  Otherwise the union of the table rows named by each extract's
   incidents/patching table refs, keyed by ticket number or by window +
   description; the latest report wins. Rows come from the .json sidecars, never
   from the model. Rows still open in last month's ledger and absent now are
@@ -36,8 +38,10 @@ shape.
 
 from __future__ import annotations
 
+import calendar
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 from . import exports
@@ -50,6 +54,7 @@ from .tables import (
     is_done,
     is_production,
     norm_key,
+    row_date,
     row_key,
     status_of,
 )
@@ -230,9 +235,12 @@ def _risks(reports: list[dict], last: dict | None, decisions: list[dict]) -> tup
     return list(merged.values()), pending
 
 
-def _table(reports: list[dict], kind: str, last: dict | None) -> dict:
+def _table(reports: list[dict], kind: str, last: dict | None, month_end: date | None = None) -> dict:
+    """Rows dated after the month (an incident opened, a patching window starting, after
+    its last day) go to after_month: kept for the record, not counted or rendered."""
     header: list[str] = []
     rows: dict[str, dict] = {}
+    after: dict[str, dict] = {}
     count_problems = []
     for rep in reports:
         ref = rep["extract"].get(kind)
@@ -258,6 +266,10 @@ def _table(reports: list[dict], kind: str, last: dict | None) -> dict:
                 continue
             cells = [clean(c) for c in row]
             key = row_key(kind, header, cells)
+            when = row_date(kind, header, cells)
+            if month_end and when and when > month_end:
+                after[key] = {"key": key, "cells": cells, "status": status_of(kind, header, cells), "date": when.isoformat(), "sources": [_src(rep, f"[{anchor}.r{i}]")]}
+                continue
             prev = rows.get(key)
             rows[key] = {
                 "key": key,
@@ -272,12 +284,15 @@ def _table(reports: list[dict], kind: str, last: dict | None) -> dict:
         for r in old.get("rows", []):
             if r["key"] not in rows and not is_done(r.get("status", "")):
                 rows[r["key"]] = {**r, "seen_this_month": False, "carried": True}
-    return {"header": header, "rows": list(rows.values()), "count_problems": count_problems}
+    return {"header": header, "rows": list(rows.values()), "after_month": list(after.values()), "count_problems": count_problems}
 
 
 def _counts(rec: dict) -> dict:
-    inc = rec["incidents"]["rows"]
-    pat = rec["patching"]["rows"]
+    """This month's activity: rows reported this month. Rows carried open from last
+    month's ledger are counted apart (incidents_carried_open), never as this month's."""
+    inc = [r for r in rec["incidents"]["rows"] if not r.get("carried")]
+    pat = [r for r in rec["patching"]["rows"] if not r.get("carried")]
+    carried = sum(1 for r in rec["incidents"]["rows"] if r.get("carried"))
     pat_header = rec["patching"]["header"]
     prod = sum(1 for r in pat if is_production(environment_of(pat_header, r["cells"])))
     return {
@@ -287,6 +302,7 @@ def _counts(rec: dict) -> dict:
         "patching_events": len(pat),
         "patching_production": prod,
         "patching_lower": len(pat) - prod,
+        "incidents_carried_open": carried,
     }
 
 
@@ -353,6 +369,8 @@ def consolidate(cfg: Config, month: str) -> dict:
 
     snow = exports.load(work, "servicenow")
     jira = exports.load(work, "jira")
+    y, m = (int(x) for x in month.split("-"))
+    month_end = date(y, m, calendar.monthrange(y, m)[1])
     records: dict[str, dict] = {}
     needs_judgement: list[dict] = []
     for slug, team, proj in iter_projects(cfg.teams):
@@ -376,8 +394,8 @@ def consolidate(cfg: Config, month: str) -> dict:
             "planned_next": [{**{k: v for k, v in i.items() if k != "cite"}, "sources": [_src(mine[-1], i["cite"])]} for i in (mine[-1]["extract"].get("planned_next") or [])] if mine else [],
             "milestones": _milestones(mine, last),
             "risks_issues": risks,
-            "incidents": _table(mine, "incidents", last),
-            "patching": _table(mine, "patching", last),
+            "incidents": _table(mine, "incidents", last, month_end),
+            "patching": _table(mine, "patching", last, month_end),
         }
         for field in TEXT_LISTS:
             rec[field] = _roll_up(mine, field)
@@ -403,7 +421,7 @@ def consolidate(cfg: Config, month: str) -> dict:
         cells = [clean(c) for c in cells]
         crs[norm_key(cells[0])] = {"key": norm_key(cells[0]), "cells": cells, "status": cells[-1] if cells else "", "carried": False}
 
-    totals = {k: sum(r["counts"][k] for r in records.values()) for k in ("incidents", "incidents_resolved", "incidents_open", "patching_events", "patching_production", "patching_lower")}
+    totals = {k: sum(r["counts"][k] for r in records.values()) for k in ("incidents", "incidents_resolved", "incidents_open", "patching_events", "patching_production", "patching_lower", "incidents_carried_open")}
     program = {
         "month": month,
         "change_request_log": {"header": cr_header, "rows": list(crs.values())},

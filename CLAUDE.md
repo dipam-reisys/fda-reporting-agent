@@ -47,6 +47,7 @@ Run with the project venv active (`source .venv/bin/activate`). Each prints JSON
 | `python -m fda_status make-template --from <monthly.docx>` | Build `templates/monthly.docx` from a human-made monthly report | built |
 | `python -m fda_status sync 2026-11` | Download the month's reports from SharePoint (Graph) | built; off until `graph.enabled` |
 | `python -m fda_status deck 2026-11` | PPTX briefing from the draft | built |
+| `python -m fda_status compare 2026-11 --against <monthly.docx>` | Item-by-item comparison with a human-made monthly report (projects with input reports only) | built |
 | `python -m fda_status approve 2026-11 <report\|team> --by NAME` | Hash and lock | built |
 | `python -m fda_status publish 2026-11 --by NAME` | Post the approved report, save the ledger | built |
 

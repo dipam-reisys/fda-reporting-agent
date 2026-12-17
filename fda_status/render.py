@@ -17,7 +17,7 @@ Body, from work/<month>/sections/ (written by /draft and /team-section):
   Heading 3 (a subsection), "- " a bullet, other lines Normal; **bold** kept.
 - Citations are HTML comments on the line: <!-- cite: <file> [P12]; <file> [T3.r2] -->.
 - Tables are never typed by the model: after a project's Upcoming Activities
-  the milestone table, and after its O&M Activities the incident and patching
+  the milestone table (open milestones only, no sprint rows), and after its O&M Activities the incident and patching
   tables, come from work/<month>/consolidated/; after "Change Request Log" in
   _program.md, the cumulative log.
 
@@ -41,7 +41,7 @@ from docxtpl import DocxTemplate
 from .approval import Refused, report_path
 from .config import Config, check_month
 from .merge import PROGRAM_KEY
-from .tables import norm_key
+from .tables import is_done, norm_key
 
 BODY_MARK = "⟦BODY⟧"
 CITE_RE = re.compile(r"<!--\s*cite:\s*(.*?)\s*-->")
@@ -140,9 +140,15 @@ class Body:
         self.mark._p.getparent().remove(self.mark._p)
 
 
+def report_milestones(rec: dict) -> list[dict]:
+    """The milestones the monthly report shows: open ones, without sprint rows
+    (the November 2026 report lists only upcoming release milestones)."""
+    return [m for m in rec.get("milestones", []) if not is_done(m.get("status", "")) and not re.match(r"(?i)sprint\b", m["name"])]
+
+
 def _milestone_rows(rec: dict) -> list[dict]:
     rows = []
-    for m in rec.get("milestones", []):
+    for m in report_milestones(rec):
         due = m.get("due_text") or m.get("due") or ""
         if m.get("due") and re.match(r"\d{4}-\d{2}-\d{2}$", m["due"]):
             y, mo, d = m["due"].split("-")
