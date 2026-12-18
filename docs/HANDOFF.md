@@ -16,7 +16,8 @@ switching on Graph and Teams once their registrations exist.
 Code: folder `~/fda-reporting-agent` (renamed from `fda-status-agent` on Dec 18, 2026; the Python package and CLI stay `fda_status`), branch `build/phase-1`, latest build commit `36059d2` (version 0.2.2:
 comparison with the human-made report and the fixes it found), on top of
 `ec0a65a` (0.2.1), `2ea0d31` (0.2.0), `32a34c9` and `870ad74` (Phase 1).
-Not pushed: the repo has no remote yet.
+Pushed on Dec 18, 2026 to https://github.com/dipam-reisys/fda-reporting-agent
+(public; `main` and `build/phase-1` at `15e30aa`, `main` the default branch).
 
 | Component | Status | Where |
 | --- | --- | --- |
@@ -42,6 +43,7 @@ Not pushed: the repo has no remote yet.
 | Hook blocking lead-only commands | Done | `.claude/hooks/block_lead_only.py`, `.claude/settings.json` |
 | Evaluation gate in CI | Done; needs the in-boundary runner | `.github/workflows/evaluate.yml` |
 | Comparison with a human-made report | Done; run on November 2026 | `fda_status/compare.py` |
+| End-to-end diagrams (picture, flowchart, plugin route) | Done | `docs/architecture.md`, `docs/architecture.svg` |
 
 ## Inputs still needed, in order
 
@@ -54,7 +56,7 @@ Not pushed: the repo has no remote yet.
 7. **Bedrock region and model** under the ATO, for `docs/managed-settings.example.json`.
 8. **Graph app registration** (tenant ID, client ID, certificate, Sites.Selected grants, drive IDs), then `graph.enabled: true`.
 9. **Teams webhook** and review-folder link, then `teams.enabled: true`.
-10. **A git remote**, to push this branch and open a pull request.
+10. ~~**A git remote**~~: done, https://github.com/dipam-reisys/fda-reporting-agent.
 11. **A ServiceNow incident export and a Jira export** for one month, to confirm the column names in `config/exports.yaml` and the Tier 3 assignment groups.
 12. **LibreOffice and poppler on the runner**, if any team sends decks with charts saved as pictures.
 13. **A first `/plugin install fda-status@fda-internal`** from the pushed repo, to confirm the plugin format.

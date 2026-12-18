@@ -4,6 +4,14 @@ The `fda-status` plugin and the `fda_status` package share one version
 (`pyproject.toml`). Rebuild the plugin after any skill change:
 `python scripts/build_plugin.py`.
 
+## Unreleased
+
+- `docs/architecture.md` and `docs/architecture.svg`: end-to-end picture and
+  technical flowchart of the monthly run and the plugin route, linked from
+  the README.
+- Folder renamed to `fda-reporting-agent`; pushed to
+  https://github.com/dipam-reisys/fda-reporting-agent.
+
 ## 0.2.2 (Dec 17, 2026)
 
 First real test: the generated November 2026 report against the human-made

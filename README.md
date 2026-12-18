@@ -4,6 +4,11 @@ A Claude Code project that drafts the SCAIL monthly status report from the
 month's weekly and bi-weekly status reports. Design: *FDA monthly status
 report agent — technical approach* (Dec 16, 2026).
 
+**How it works end to end:** [docs/architecture.md](docs/architecture.md)
+(a picture, a technical flowchart, and the plugin route).
+
+![FDA reporting agent end to end](docs/architecture.svg)
+
 ## Setup
 
 ```bash
@@ -64,7 +69,7 @@ python -m fda_status evaluate 2026-10 --against "<October monthly>.docx" --thres
 
 ## What is built
 
-As of version 0.2.2 on branch `build/phase-1` (not pushed; no remote yet).
+As of version 0.2.2, on https://github.com/dipam-reisys/fda-reporting-agent (`main`).
 
 | Step | Skill | Script | Status |
 | --- | --- | --- | --- |
@@ -134,7 +139,7 @@ skills and subagent as the `fda-status` plugin, for leads who want prompt
 updates without a `git pull`. In Claude Code:
 
 ```
-/plugin marketplace add <this repo's git URL>
+/plugin marketplace add https://github.com/dipam-reisys/fda-reporting-agent.git
 /plugin install fda-status@fda-internal
 ```
 

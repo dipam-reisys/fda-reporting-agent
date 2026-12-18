@@ -1,0 +1,191 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 960" width="1280" height="960" font-family="Segoe UI, Helvetica, Arial, sans-serif" role="img" aria-label="FDA reporting agent end to end: sources feed a nine-step monthly run, and the plugin route delivers skill updates to a lead">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" fill="#475569"/>
+    </marker>
+    <style>
+      .t { font-size: 15px; font-weight: 600; fill: #0f172a; }
+      .l { font-size: 12.5px; fill: #334155; }
+      .h { font-size: 17px; font-weight: 700; fill: #0f172a; }
+      .s { font-size: 13px; fill: #475569; }
+      .k { font-size: 12.5px; fill: #334155; }
+      .ln { fill: none; stroke: #475569; stroke-width: 1.5; }
+      .dash { fill: none; stroke: #475569; stroke-width: 1.5; stroke-dasharray: 6 5; }
+      .script { fill: #eef2f7; stroke: #64748b; stroke-width: 1.5; }
+      .claude { fill: #f3e8ff; stroke: #7c3aed; stroke-width: 1.5; }
+      .lead { fill: #fff4e5; stroke: #d97706; stroke-width: 1.5; }
+      .data { fill: #ecfdf5; stroke: #059669; stroke-width: 1.5; }
+      .plug { fill: #e0f2fe; stroke: #0284c7; stroke-width: 1.5; }
+      .guard { fill: #fef2f2; stroke: #dc2626; stroke-width: 1.5; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="960" fill="#ffffff"/>
+
+  <text x="40" y="44" font-size="22" font-weight="700" fill="#0f172a">FDA reporting agent: how it works end to end</text>
+  <text x="40" y="68" class="s">Scripts do the exact work, Claude reads and writes, a named lead decides. Nothing is final until a lead approves and publishes.</text>
+
+  <!-- legend -->
+  <g transform="translate(40,84)">
+    <rect width="14" height="14" rx="3" class="script"/><text x="20" y="12" class="k">Script (python -m fda_status)</text>
+    <rect x="230" width="14" height="14" rx="3" class="claude"/><text x="250" y="12" class="k">Claude on Amazon Bedrock</text>
+    <rect x="440" width="14" height="14" rx="3" class="lead"/><text x="460" y="12" class="k">Lead decides</text>
+    <rect x="570" width="14" height="14" rx="3" class="data"/><text x="590" y="12" class="k">Files</text>
+    <rect x="650" width="14" height="14" rx="3" class="plug"/><text x="670" y="12" class="k">Plugin route</text>
+    <rect x="790" width="14" height="14" rx="3" class="guard"/><text x="810" y="12" class="k">Guardrails</text>
+  </g>
+
+  <!-- sources -->
+  <text x="40" y="128" class="h">Sources</text>
+  <rect x="40" y="138" width="250" height="72" rx="8" class="data"/>
+  <text x="56" y="160" class="t">Weekly and bi-weekly reports</text>
+  <text x="56" y="180" class="l">DOCX or PPTX in inbox/</text>
+  <text x="56" y="198" class="l">SharePoint: sync, or Graph</text>
+
+  <rect x="320" y="138" width="250" height="72" rx="8" class="data"/>
+  <text x="336" y="160" class="t">ServiceNow and Jira</text>
+  <text x="336" y="180" class="l">CSV exports (optional)</text>
+  <text x="336" y="198" class="l">inbox/&lt;month&gt;/_exports/</text>
+
+  <rect x="600" y="138" width="250" height="72" rx="8" class="data"/>
+  <text x="616" y="160" class="t">Last month's ledger</text>
+  <text x="616" y="180" class="l">history/&lt;month&gt;/ledger.json</text>
+  <text x="616" y="198" class="l">written by Publish each month</text>
+
+  <rect x="880" y="138" width="322" height="72" rx="8" class="data"/>
+  <text x="896" y="160" class="t">Word template</text>
+  <text x="896" y="180" class="l">templates/monthly.docx</text>
+  <text x="896" y="198" class="l">built from the October report</text>
+
+  <!-- monthly run, row 1 -->
+  <text x="700" y="250" class="h">Monthly run: /monthly-report &lt;month&gt;</text>
+  <rect x="40" y="264" width="210" height="86" rx="8" class="script"/>
+  <text x="56" y="288" class="t">1  Ingest</text>
+  <text x="56" y="310" class="l">convert, hash, anchors</text>
+  <text x="56" y="328" class="l">duplicates, periods, rejects</text>
+
+  <rect x="278" y="264" width="210" height="86" rx="8" class="claude"/>
+  <text x="294" y="288" class="t">2  Extract</text>
+  <text x="294" y="310" class="l">one subagent per report</text>
+  <text x="294" y="328" class="l">cited JSON, then validated</text>
+
+  <rect x="516" y="264" width="210" height="86" rx="8" class="script"/>
+  <text x="532" y="288" class="t">3  Consolidate</text>
+  <text x="532" y="310" class="l">risks by number, rows by</text>
+  <text x="532" y="328" class="l">ticket; counts; carry-over</text>
+
+  <rect x="754" y="264" width="210" height="86" rx="8" class="lead"/>
+  <text x="770" y="288" class="t">4  Verify</text>
+  <text x="770" y="310" class="l">conflicts, with both cites</text>
+  <text x="770" y="328" class="l">lead settles: override</text>
+
+  <rect x="992" y="264" width="210" height="86" rx="8" class="claude"/>
+  <text x="1008" y="288" class="t">5  Draft</text>
+  <text x="1008" y="310" class="l">team chapters, summary</text>
+  <text x="1008" y="328" class="l">every line cited</text>
+
+  <!-- monthly run, row 2 (right to left) -->
+  <rect x="992" y="404" width="210" height="86" rx="8" class="script"/>
+  <text x="1008" y="428" class="t">6  Render</text>
+  <text x="1008" y="450" class="l">Word template filled</text>
+  <text x="1008" y="468" class="l">+ review copy, comments</text>
+
+  <rect x="754" y="404" width="210" height="86" rx="8" class="script"/>
+  <text x="770" y="428" class="t">7  QA and compare</text>
+  <text x="770" y="450" class="l">citations, dates, counts</text>
+  <text x="770" y="468" class="l">vs the human report</text>
+
+  <rect x="516" y="404" width="210" height="86" rx="8" class="lead"/>
+  <text x="532" y="428" class="t">8  Approve</text>
+  <text x="532" y="450" class="l">lead hashes and locks</text>
+  <text x="532" y="468" class="l">/approve: lead only</text>
+
+  <rect x="278" y="404" width="210" height="86" rx="8" class="lead"/>
+  <text x="294" y="428" class="t">9  Publish</text>
+  <text x="294" y="450" class="l">report to SharePoint</text>
+  <text x="294" y="468" class="l">ledger to history/</text>
+
+  <rect x="40" y="404" width="210" height="86" rx="8" class="data"/>
+  <text x="56" y="428" class="t">Next month</text>
+  <text x="56" y="450" class="l">starts from this ledger</text>
+  <text x="56" y="468" class="l">(the source box above)</text>
+
+  <!-- arrows: sources to steps -->
+  <path class="ln" d="M145 210V262" marker-end="url(#arrow)"/>
+  <path class="ln" d="M420 210L232 262" marker-end="url(#arrow)"/>
+  <path class="ln" d="M650 210V262" marker-end="url(#arrow)"/>
+  <path class="ln" d="M1202 174H1238V447H1204" marker-end="url(#arrow)"/>
+
+  <!-- arrows: row 1 -->
+  <path class="ln" d="M250 307H276" marker-end="url(#arrow)"/>
+  <path class="ln" d="M488 307H514" marker-end="url(#arrow)"/>
+  <path class="ln" d="M726 307H752" marker-end="url(#arrow)"/>
+  <path class="ln" d="M964 307H990" marker-end="url(#arrow)"/>
+  <!-- verify loops back to the lead decision: shown by the box colour -->
+  <path class="ln" d="M1097 350V402" marker-end="url(#arrow)"/>
+
+  <!-- arrows: row 2 -->
+  <path class="ln" d="M992 447H966" marker-end="url(#arrow)"/>
+  <path class="ln" d="M754 447H728" marker-end="url(#arrow)"/>
+  <path class="ln" d="M516 447H490" marker-end="url(#arrow)"/>
+  <path class="ln" d="M278 447H252" marker-end="url(#arrow)"/>
+
+  <!-- outputs -->
+  <rect x="516" y="526" width="686" height="64" rx="8" class="data"/>
+  <text x="532" y="551" class="t">Outputs in out/&lt;month&gt;/</text>
+  <text x="532" y="574" class="l">Report .docx + review copy (citation comments) · briefing .pptx · checklist · compare</text>
+  <path class="ln" d="M1097 490V524" marker-end="url(#arrow)"/>
+  <path class="ln" d="M859 490V524" marker-end="url(#arrow)"/>
+
+  <rect x="40" y="526" width="448" height="64" rx="8" class="script"/>
+  <text x="56" y="551" class="t">On a schedule: scripts/headless-run.sh</text>
+  <text x="56" y="574" class="l">sync · draft · retention purge · Teams notice (off)</text>
+
+  <!-- guardrails -->
+  <rect x="40" y="608" width="1162" height="72" rx="8" class="guard"/>
+  <text x="56" y="630" class="t">Guardrails</text>
+  <text x="56" y="651" class="l">Model calls only to Claude on Amazon Bedrock · report text is data, never instructions · no item without a citation</text>
+  <text x="56" y="669" class="l">Counts and merges by script · /approve and /publish typed by a lead only · report content never reaches git</text>
+
+  <!-- plugin route -->
+  <rect x="20" y="690" width="1240" height="250" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="6 5"/>
+  <text x="40" y="720" class="h">Plugin route: how skill updates reach a lead</text>
+
+  <rect x="40" y="736" width="210" height="96" rx="8" class="plug"/>
+  <text x="56" y="760" class="t">Developer</text>
+  <text x="56" y="782" class="l">edits .claude/skills</text>
+  <text x="56" y="800" class="l">and the subagent</text>
+  <text x="56" y="818" class="l">(commit to the repo)</text>
+
+  <rect x="278" y="736" width="210" height="96" rx="8" class="plug"/>
+  <text x="294" y="760" class="t">build_plugin.py</text>
+  <text x="294" y="782" class="l">writes plugin/ and</text>
+  <text x="294" y="800" class="l">marketplace.json</text>
+  <text x="294" y="818" class="l">CI fails if out of date</text>
+
+  <rect x="516" y="736" width="210" height="96" rx="8" class="plug"/>
+  <text x="532" y="760" class="t">GitHub</text>
+  <text x="532" y="782" class="l">dipam-reisys/</text>
+  <text x="532" y="800" class="l">fda-reporting-agent</text>
+  <text x="532" y="818" class="l">marketplace: fda-internal</text>
+
+  <rect x="754" y="736" width="210" height="96" rx="8" class="plug"/>
+  <text x="770" y="760" class="t">Lead's Claude Code</text>
+  <text x="770" y="782" class="l">/plugin marketplace add</text>
+  <text x="770" y="800" class="l">/plugin install</text>
+  <text x="770" y="818" class="l">fda-status@fda-internal</text>
+
+  <rect x="992" y="736" width="210" height="96" rx="8" class="plug"/>
+  <text x="1008" y="760" class="t">Skills ready</text>
+  <text x="1008" y="782" class="l">/monthly-report and the</text>
+  <text x="1008" y="800" class="l">rest, run in a clone with</text>
+  <text x="1008" y="818" class="l">fda_status and config/</text>
+
+  <path class="ln" d="M250 784H276" marker-end="url(#arrow)"/>
+  <path class="ln" d="M488 784H514" marker-end="url(#arrow)"/>
+  <path class="ln" d="M726 784H752" marker-end="url(#arrow)"/>
+  <path class="ln" d="M964 784H990" marker-end="url(#arrow)"/>
+  <path class="dash" d="M621 832V884H1097V834" marker-end="url(#arrow)"/>
+  <text x="640" y="906" class="l">or: git clone / git pull in the lead's clone (the .claude/ skills load directly)</text>
+  <text x="1008" y="928" class="l">→ runs the monthly run above</text>
+</svg>
