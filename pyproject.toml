@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "cryptography>=42", "PyJWT>=2.8"]  # test_graph signs and checks a certificate assertion
 graph = ["cryptography>=42", "PyJWT>=2.8"]  # certificate sign-in to Microsoft Graph
 
 [build-system]

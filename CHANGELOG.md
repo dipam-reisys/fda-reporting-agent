@@ -9,6 +9,10 @@ The `fda-status` plugin and the `fda_status` package share one version
 - `docs/architecture.md` and `docs/architecture.svg`: end-to-end picture and
   technical flowchart of the monthly run and the plugin route, linked from
   the README.
+- CI fix: the `tests` workflow failed on GitHub because `tests/test_graph.py`
+  needs PyJWT and cryptography, which only the `graph` extras listed (they
+  were installed system-wide locally). The `dev` extras now include them and
+  CI installs `.[dev,graph]`.
 - Folder renamed to `fda-reporting-agent`; pushed to
   https://github.com/dipam-reisys/fda-reporting-agent.
 
