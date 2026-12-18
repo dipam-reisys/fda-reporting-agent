@@ -13,10 +13,9 @@ reports): everything in both is found; see README "Results". November 2026 has
 run end to end (draft and render). What is left is inputs from people and
 switching on Graph and Teams once their registrations exist.
 
-Code: branch `build/phase-1`, latest build commit `2ea0d31` (version 0.2.0:
-exports, briefing deck, retention purge, slide images, plugin), on top of
-`32a34c9` (PPTX ingest, Word template, Graph and Teams, scheduled runs) and
-`870ad74` (Phase 1).
+Code: folder `~/fda-reporting-agent` (renamed from `fda-status-agent` on Dec 18, 2026; the Python package and CLI stay `fda_status`), branch `build/phase-1`, latest build commit `36059d2` (version 0.2.2:
+comparison with the human-made report and the fixes it found), on top of
+`ec0a65a` (0.2.1), `2ea0d31` (0.2.0), `32a34c9` and `870ad74` (Phase 1).
 Not pushed: the repo has no remote yet.
 
 | Component | Status | Where |

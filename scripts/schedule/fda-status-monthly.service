@@ -9,7 +9,7 @@ Description=Draft the SCAIL monthly status report for the month that just ended
 
 [Service]
 Type=oneshot
-WorkingDirectory=%h/fda-status-agent
+WorkingDirectory=%h/fda-reporting-agent
 # Graph and Teams secrets (FDA_GRAPH_*, FDA_TEAMS_WEBHOOK) come from this file, not the repo.
-EnvironmentFile=-%h/.config/fda-status-agent.env
-ExecStart=%h/fda-status-agent/scripts/headless-run.sh previous
+EnvironmentFile=-%h/.config/fda-reporting-agent.env
+ExecStart=%h/fda-reporting-agent/scripts/headless-run.sh previous

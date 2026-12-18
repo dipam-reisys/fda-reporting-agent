@@ -1,4 +1,4 @@
-# fda-status-agent
+# fda-reporting-agent
 
 A Claude Code project that drafts the SCAIL monthly status report from the
 month's weekly and bi-weekly status reports. Design: *FDA monthly status
